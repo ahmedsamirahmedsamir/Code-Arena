@@ -34,8 +34,13 @@ export const APP_INNER_GAP = 8
 export const APP_GAP = 8
 export const ROW_GAP = 12
 export const APPS_LABEL_GAP = 22
+export const APPS_GROUP_PAD_X = 18
+export const APPS_GROUP_PAD_BOTTOM = 14
+export const APPS_GROUP_LABEL_H = 22
 /** Extra rightward shift for the application button row (card-left layout). */
 export const APP_ROW_SHIFT_RIGHT = 72
+/** Keep sim/examples column from extending left of the title hub when cards are wider. */
+export const SIM_COLUMN_PAD_LEFT = 0
 export const PART_TITLE_H = 14
 export const GRAPH_V_PAD = 0
 export const GRAPH_PAD_LEFT = 20
@@ -345,7 +350,9 @@ export function layoutConceptGraph(
   const rowStartX = Math.max(GRAPH_PAD_LEFT, centerX - rowW / 2)
   const titleCenterX = titleX + TITLE_W / 2
   const simColumnX =
-    useCardLeftLayout && simColumnW > 0 ? titleCenterX - nodeW / 2 : rowStartX
+    useCardLeftLayout && simColumnW > 0
+      ? Math.max(titleX + SIM_COLUMN_PAD_LEFT, titleCenterX - nodeW / 2)
+      : rowStartX
   const appsMinX = simColumnX + simColumnW + gapBeforeApps
   const appsStartX =
     useCardLeftLayout && appsW > 0

@@ -22,6 +22,9 @@ import {
   APP_PAD_LEFT,
   APP_PAD_RIGHT,
   APP_PAD_Y,
+  APPS_GROUP_LABEL_H,
+  APPS_GROUP_PAD_BOTTOM,
+  APPS_GROUP_PAD_X,
   CARD_DEF_SCALE,
   TITLE_BADGE_SCALE,
   TITLE_CONTENT_SCALE,
@@ -215,6 +218,85 @@ export function D3ConceptGraph({
         .style('background', 'transparent')
 
       const g = svg.append('g')
+
+      const appsRowW = appsBlockWidth(apps.length, apps[0]?.w)
+      const appsLabelX = apps.length ? apps[0].x + appsRowW / 2 : 0
+
+      if (apps.length > 0) {
+        const appsTop = Math.min(...apps.map((a) => a.y))
+        const appsBottom = Math.max(...apps.map((a) => a.y + a.h))
+        const groupX = apps[0].x - APPS_GROUP_PAD_X
+        const groupY = appsTop - APPS_GROUP_LABEL_H
+        const groupW = appsRowW + APPS_GROUP_PAD_X * 2
+        const groupH = appsBottom - groupY + APPS_GROUP_PAD_BOTTOM
+        const groupRx = 14
+        const gradientId = `apps-group-fill-${data.id}`
+
+        svg
+          .append('defs')
+          .append('linearGradient')
+          .attr('id', gradientId)
+          .attr('x1', '0%')
+          .attr('y1', '0%')
+          .attr('x2', '0%')
+          .attr('y2', '100%')
+          .selectAll('stop')
+          .data([
+            { offset: '0%', color: '#fafbff' },
+            { offset: '55%', color: '#f8fafc' },
+            { offset: '100%', color: '#f1f5f9' },
+          ])
+          .enter()
+          .append('stop')
+          .attr('offset', (d) => d.offset)
+          .attr('stop-color', (d) => d.color)
+
+        const appsGroupG = g.append('g').attr('class', 'concept-apps-group').attr('opacity', 0)
+
+        appsGroupG
+          .append('rect')
+          .attr('x', groupX)
+          .attr('y', groupY)
+          .attr('width', groupW)
+          .attr('height', groupH)
+          .attr('rx', groupRx)
+          .attr('fill', `url(#${gradientId})`)
+          .attr('stroke', 'rgba(100,116,139,0.28)')
+          .attr('stroke-width', 1.5)
+          .style('filter', 'drop-shadow(0 2px 8px rgba(15,23,42,0.06))')
+
+        const labelText = 'Applications'
+        const labelPadX = 12
+        const labelW = labelText.length * 6.8 + labelPadX * 2
+        const labelH = 20
+        const labelCenterY = groupY
+
+        appsGroupG
+          .append('rect')
+          .attr('x', appsLabelX - labelW / 2)
+          .attr('y', labelCenterY - labelH / 2)
+          .attr('width', labelW)
+          .attr('height', labelH)
+          .attr('rx', 8)
+          .attr('fill', '#fafbff')
+          .attr('stroke', 'rgba(100,116,139,0.28)')
+          .attr('stroke-width', 1.5)
+
+        appsGroupG
+          .append('text')
+          .attr('x', appsLabelX)
+          .attr('y', labelCenterY + 4)
+          .attr('text-anchor', 'middle')
+          .attr('fill', '#64748b')
+          .style('font-family', 'var(--font-display)')
+          .style('font-size', '11px')
+          .style('font-weight', '700')
+          .style('letter-spacing', '0.1em')
+          .style('text-transform', 'uppercase')
+          .text(labelText)
+
+        appsGroupG.transition().duration(450).delay(280).attr('opacity', 1)
+      }
 
       type ConceptLink = {
         id: string
@@ -531,28 +613,6 @@ export function D3ConceptGraph({
           .transition()
           .duration(400)
           .delay(380 + apps.length * 80)
-          .attr('opacity', 1)
-      }
-
-      const appsRowW = appsBlockWidth(apps.length, apps[0]?.w)
-      const appsLabelX = apps.length ? apps[0].x + appsRowW / 2 : 0
-
-      if (apps.length > 0) {
-        g.append('text')
-          .attr('x', appsLabelX)
-          .attr('y', apps[0].y - 10)
-          .attr('text-anchor', 'middle')
-          .attr('opacity', 0)
-          .attr('fill', '#475569')
-          .style('font-family', 'var(--font-display)')
-          .style('font-size', '11px')
-          .style('font-weight', '700')
-          .style('letter-spacing', '0.1em')
-          .style('text-transform', 'uppercase')
-          .text('Applications')
-          .transition()
-          .duration(400)
-          .delay(350)
           .attr('opacity', 1)
       }
 
