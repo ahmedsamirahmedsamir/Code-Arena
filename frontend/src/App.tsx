@@ -3,7 +3,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from '@/components/Layout'
 import { TrieSessionLayout } from '@/contexts/TrieSessionLayout'
 
-import { LandingPage } from '@/pages/LandingPage'
+import { HomePage } from '@/pages/HomePage'
+import { TriePage } from '@/pages/TriePage'
 const PhasePage = lazy(() => import('@/pages/PhasePage').then((m) => ({ default: m.PhasePage })))
 const TopicPage = lazy(() => import('@/pages/TopicPage').then((m) => ({ default: m.TopicPage })))
 const ProblemPage = lazy(() =>
@@ -27,8 +28,9 @@ export default function App() {
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
             <Route element={<TrieSessionLayout />}>
-              <Route index element={<LandingPage />} />
+              <Route path="/trie" element={<TriePage />} />
             </Route>
             <Route path="/phase/:phaseSlug" element={<PhasePage />} />
             <Route path="/phase/:phaseSlug/:topicSlug" element={<TopicPage />} />
