@@ -1,10 +1,17 @@
 import type { GraphMainView } from '@/types/trie'
-import { TRIE_APPLICATIONS, TRIE_CONCEPT, type TrieCodeTabId } from '@/content/data-structures'
+import {
+  DEFAULT_TRIE_EXAMPLE_ID,
+  TRIE_APPLICATIONS,
+  TRIE_CONCEPT,
+  VALID_TRIE_EXAMPLE_IDS,
+  type TrieCodeTabId,
+  type TrieExampleId,
+} from '@/content/data-structures'
 
 export const TRIE_SESSION_STORAGE_KEY = 'code-arena:trie-session'
 
 export const DEFAULT_TRIE_WORDS = ['cat', 'car', 'dog'] as const
-export const DEFAULT_ACTIVE_APP_ID = 'live'
+export const DEFAULT_ACTIVE_APP_ID: string | null = null
 export const DEFAULT_MAIN_VIEW: GraphMainView = 'trie'
 export const DEFAULT_CODE_TAB: TrieCodeTabId = 'definition'
 
@@ -12,12 +19,14 @@ export type TrieSessionSnapshot = {
   words: string[]
   focusWord: string | null
   mainView: GraphMainView
-  activeAppId: string
+  activeAppId: string | null
+  activeExampleId: TrieExampleId
   codeTab: TrieCodeTabId
 }
 
 const VALID_MAIN_VIEWS = new Set<GraphMainView>([
   'trie',
+  'examples',
   ...TRIE_APPLICATIONS.map((app) => app.id),
 ])
 
@@ -31,6 +40,7 @@ export function defaultTrieSession(): TrieSessionSnapshot {
     focusWord: null,
     mainView: DEFAULT_MAIN_VIEW,
     activeAppId: DEFAULT_ACTIVE_APP_ID,
+    activeExampleId: DEFAULT_TRIE_EXAMPLE_ID,
     codeTab: DEFAULT_CODE_TAB,
   }
 }
@@ -53,12 +63,25 @@ function parseSnapshot(raw: unknown): TrieSessionSnapshot | null {
   if (typeof data.mainView !== 'string' || !VALID_MAIN_VIEWS.has(data.mainView as GraphMainView)) {
     return null
   }
-  if (typeof data.activeAppId !== 'string' || !VALID_APP_IDS.has(data.activeAppId)) {
-    return null
+  let activeAppId: string | null = null
+  if (data.activeAppId !== undefined && data.activeAppId !== null) {
+    if (typeof data.activeAppId !== 'string') return null
+    if (data.activeAppId === 'live') {
+      activeAppId = null
+    } else if (!VALID_APP_IDS.has(data.activeAppId)) {
+      return null
+    } else {
+      activeAppId = data.activeAppId
+    }
   }
   if (typeof data.codeTab !== 'string' || !VALID_CODE_TABS.has(data.codeTab as TrieCodeTabId)) {
     return null
   }
+  const activeExampleId =
+    typeof data.activeExampleId === 'string' &&
+    VALID_TRIE_EXAMPLE_IDS.has(data.activeExampleId as TrieExampleId)
+      ? (data.activeExampleId as TrieExampleId)
+      : DEFAULT_TRIE_EXAMPLE_ID
 
   const focusWord = data.focusWord ?? null
   if (focusWord && !data.words.includes(focusWord)) {
@@ -69,7 +92,8 @@ function parseSnapshot(raw: unknown): TrieSessionSnapshot | null {
     words: [...data.words].sort(),
     focusWord,
     mainView: data.mainView as GraphMainView,
-    activeAppId: data.activeAppId,
+    activeAppId,
+    activeExampleId,
     codeTab: data.codeTab as TrieCodeTabId,
   }
 }

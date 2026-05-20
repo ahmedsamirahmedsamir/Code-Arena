@@ -6,14 +6,22 @@ import { graphMinHeight, graphMinWidth } from '@/lib/concept-graph-layout'
 type DefinitionGraphProps = {
   data: ConceptGraphData
   activeAppId?: string | null
+  simulationActive?: boolean
+  examplesActive?: boolean
   onAppSelect?: (app: ConceptApplication) => void
+  onSimulationSelect?: () => void
+  onExamplesSelect?: () => void
   onAppLayout?: (anchors: ConceptAppAnchor[]) => void
 }
 
 export function DefinitionGraph({
   data,
   activeAppId = null,
+  simulationActive = false,
+  examplesActive = false,
   onAppSelect,
+  onSimulationSelect,
+  onExamplesSelect,
   onAppLayout,
 }: DefinitionGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -23,8 +31,16 @@ export function DefinitionGraph({
     data.applications,
     900,
     data.parts ?? [],
+    data.simulation,
+    data.examples,
   )
-  const minWidth = graphMinWidth(900, data.applications.length, data.parts?.length ?? 0)
+  const minWidth = graphMinWidth(
+    900,
+    data.applications.length,
+    data.parts?.length ?? 0,
+    Boolean(data.simulation),
+    Boolean(data.examples),
+  )
 
   return (
     <section aria-label={data.title} className="shrink-0">
@@ -37,7 +53,11 @@ export function DefinitionGraph({
           data={data}
           containerRef={containerRef}
           activeAppId={activeAppId}
+          simulationActive={simulationActive}
+          examplesActive={examplesActive}
           onAppSelect={onAppSelect}
+          onSimulationSelect={onSimulationSelect}
+          onExamplesSelect={onExamplesSelect}
           onAppLayout={onAppLayout}
         />
       </div>

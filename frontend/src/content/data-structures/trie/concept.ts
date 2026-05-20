@@ -22,15 +22,21 @@ export const TRIE_CONCEPT: ConceptGraphData = {
   ],
   definition:
     'Each edge is a **character**; **paths from the root spell strings**. Built for **prefix access** — pick an application below to explore.',
+  simulation: {
+    id: 'live',
+    label: 'Live trie',
+    hook: 'Build words · trace paths',
+    accent: '#7c3aed',
+    icon: 'tree',
+  },
+  examples: {
+    id: 'examples',
+    label: 'Examples',
+    hook: '12 trie problems · Go code',
+    accent: '#0ea5e9',
+    icon: 'code',
+  },
   applications: [
-    {
-      id: 'live',
-      label: 'Live trie',
-      hook: 'Build words · trace paths',
-      accent: '#7c3aed',
-      icon: 'tree',
-      view: 'trie',
-    },
     {
       id: 'autocomplete',
       label: 'Autocomplete',

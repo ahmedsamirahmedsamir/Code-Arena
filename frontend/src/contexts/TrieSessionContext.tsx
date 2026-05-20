@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { GraphMainView } from '@/types/trie'
-import { TRIE_CONCEPT, type TrieCodeTabId } from '@/content/data-structures'
+import { TRIE_CONCEPT, type TrieCodeTabId, type TrieExampleId } from '@/content/data-structures'
 import {
   clearTrieSessionStorage,
   defaultTrieSession,
@@ -21,7 +21,8 @@ type TrieSessionContextValue = TrieSessionSnapshot & {
   setWords: (words: string[] | ((prev: string[]) => string[])) => void
   setFocusWord: (focusWord: string | null | ((prev: string | null) => string | null)) => void
   setMainView: (view: GraphMainView) => void
-  setActiveAppId: (appId: string) => void
+  setActiveAppId: (appId: string | null) => void
+  setActiveExampleId: (exampleId: TrieExampleId) => void
   setCodeTab: (tab: TrieCodeTabId) => void
   reset: () => void
   resetNonce: number
@@ -53,6 +54,12 @@ export function TrieSessionProvider({ children }: { children: ReactNode }) {
 
   const setMainView = useCallback((view: GraphMainView) => {
     setSession((prev) => {
+      if (view === 'trie') {
+        return { ...prev, mainView: view, activeAppId: null }
+      }
+      if (view === 'examples') {
+        return { ...prev, mainView: view, activeAppId: null }
+      }
       const app = TRIE_CONCEPT.applications.find((entry) => entry.view === view)
       return {
         ...prev,
@@ -62,19 +69,27 @@ export function TrieSessionProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  const setActiveAppId = useCallback((appId: string) => {
+  const setActiveAppId = useCallback((appId: string | null) => {
     setSession((prev) => {
+      if (appId === null) {
+        return { ...prev, activeAppId: null, mainView: 'trie' }
+      }
       const app = TRIE_CONCEPT.applications.find((entry) => entry.id === appId)
+      if (!app) return prev
       return {
         ...prev,
         activeAppId: appId,
-        mainView: app?.view ?? prev.mainView,
+        mainView: app.view,
       }
     })
   }, [])
 
   const setCodeTab = useCallback((codeTab: TrieCodeTabId) => {
     setSession((prev) => ({ ...prev, codeTab }))
+  }, [])
+
+  const setActiveExampleId = useCallback((activeExampleId: TrieExampleId) => {
+    setSession((prev) => ({ ...prev, activeExampleId }))
   }, [])
 
   const reset = useCallback(() => {
@@ -90,11 +105,12 @@ export function TrieSessionProvider({ children }: { children: ReactNode }) {
       setFocusWord,
       setMainView,
       setActiveAppId,
+      setActiveExampleId,
       setCodeTab,
       reset,
       resetNonce,
     }),
-    [session, setWords, setFocusWord, setMainView, setActiveAppId, setCodeTab, reset, resetNonce],
+    [session, setWords, setFocusWord, setMainView, setActiveAppId, setActiveExampleId, setCodeTab, reset, resetNonce],
   )
 
   return <TrieSessionContext.Provider value={value}>{children}</TrieSessionContext.Provider>

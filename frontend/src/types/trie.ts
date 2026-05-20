@@ -5,4 +5,4 @@ export type TrieApplicationId = 'autocomplete' | 'spell-check' | 'ip-routing' | 
 export type TrieVisualizerView = 'trie' | TrieApplicationId
 
 /** Active graph panel on the trie landing page. */
-export type GraphMainView = TrieVisualizerView
+export type GraphMainView = TrieVisualizerView | 'examples'

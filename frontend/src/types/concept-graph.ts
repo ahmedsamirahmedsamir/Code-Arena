@@ -4,13 +4,31 @@ import type { TrieVisualizerView } from '@/types/trie'
 
 export type ConceptVisualizerView = TrieVisualizerView
 
-export type ConceptIcon = 'trie' | 'search' | 'sparkles' | 'book' | 'layers' | 'tree'
+export type ConceptIcon = 'trie' | 'search' | 'sparkles' | 'book' | 'layers' | 'tree' | 'code'
 
 export interface ConceptPart {
   id: string
   title: string
   alias?: string
   definition: string
+}
+
+export interface ConceptSimulation {
+  id: string
+  label: string
+  accent: string
+  icon: ConceptIcon
+  /** Short hook shown under the label in the graph */
+  hook?: string
+}
+
+export interface ConceptExamples {
+  id: string
+  label: string
+  accent: string
+  icon: ConceptIcon
+  /** Short hook shown under the label in the graph */
+  hook?: string
 }
 
 export interface ConceptApplication {
@@ -21,7 +39,7 @@ export interface ConceptApplication {
   /** Short hook shown under the label in the graph */
   hook?: string
   /** Visualizer panel to open when this application is selected */
-  view?: ConceptVisualizerView
+  view: ConceptVisualizerView
 }
 
 export interface ConceptAppAnchor {
@@ -39,5 +57,9 @@ export interface ConceptGraphData {
   definition: string
   /** Extra definition nodes stacked above the main description (top → bottom) */
   parts?: ConceptPart[]
+  /** Interactive playground — not a real-world application */
+  simulation?: ConceptSimulation
+  /** Problem-set walkthrough — opens the examples panel */
+  examples?: ConceptExamples
   applications: ConceptApplication[]
 }

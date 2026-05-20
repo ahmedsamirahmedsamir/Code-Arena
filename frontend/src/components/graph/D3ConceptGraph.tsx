@@ -1,6 +1,13 @@
 import { useEffect, useRef } from 'react'
 import * as d3 from 'd3'
-import type { ConceptApplication, ConceptAppAnchor, ConceptGraphData, ConceptIcon } from '@/types/concept-graph'
+import type {
+  ConceptApplication,
+  ConceptAppAnchor,
+  ConceptExamples,
+  ConceptGraphData,
+  ConceptIcon,
+  ConceptSimulation,
+} from '@/types/concept-graph'
 import {
   appAnchorTop,
   appsBlockWidth,
@@ -11,7 +18,13 @@ import {
   nodeAnchorLeft,
   nodeAnchorRight,
   nodeAnchorTop,
+  APP_LABEL_FONT_PX,
+  CARD_DEF_SCALE,
+  TITLE_BADGE_SCALE,
+  TITLE_CONTENT_SCALE,
   TITLE_H,
+  TITLE_ICON_SCALE,
+  TITLE_SCALE,
   TITLE_W,
 } from '@/lib/concept-graph-layout'
 import { formatConceptDefinition } from '@/lib/concept-definition-html'
@@ -20,7 +33,11 @@ type D3ConceptGraphProps = {
   data: ConceptGraphData
   containerRef: React.RefObject<HTMLDivElement | null>
   activeAppId?: string | null
+  simulationActive?: boolean
+  examplesActive?: boolean
   onAppSelect?: (app: ConceptApplication) => void
+  onSimulationSelect?: () => void
+  onExamplesSelect?: () => void
   onAppLayout?: (anchors: ConceptAppAnchor[]) => void
 }
 
@@ -60,15 +77,28 @@ function appIconSvg(icon: ConceptIcon, accent: string, size = 18): string {
     book: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M5 4 C5 4 8 3 12 5 C16 3 19 4 19 4 V18 C19 18 16 17 12 19 C8 17 5 18 5 18 Z"/><path d="M12 5 V19"/></svg>`,
     layers: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M12 3 L21 8 L12 13 L3 8 Z"/><path d="M3 14 L12 19 L21 14"/><path d="M3 10 L12 15 L21 10"/></svg>`,
     tree: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5 L7 13 M12 7.5 L17 13 M7 13 L5 18 M7 13 L9 18 M17 13 L15 18 M17 13 L19 18"/></svg>`,
+    code: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M8 6 L3 12 L8 18"/><path d="M16 6 L21 12 L16 18"/><path d="M14 4 L10 20"/></svg>`,
   }
   return icons[icon]
 }
 
 function renderTitleNode(data: ConceptGraphData, active: boolean): string {
-  return `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${TITLE_W}px;height:${TITLE_H}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(155deg,#f5f3ff 0%,#ddd6fe 42%,#c4b5fd 100%);border:1.5px solid rgba(109,40,217,0.22);box-shadow:${active ? '0 8px 24px rgba(91,33,182,0.28), 0 0 0 2px rgba(253,224,71,0.5)' : '0 3px 12px rgba(91,33,182,0.14), inset 0 1px 0 rgba(255,255,255,0.65)'};transition:box-shadow 180ms ease" class="concept-title-inner">
-    ${trieIconSvg({ w: 56, h: 44 })}
-    <div style="font-family:var(--font-display);font-size:22px;font-weight:700;color:#1e1b4b;line-height:1;letter-spacing:-0.03em">${escapeHtml(data.title)}</div>
-    <span style="font-family:var(--font-mono);font-size:8px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#5b21b6;background:rgba(255,255,255,0.7);padding:1px 6px;border-radius:999px;border:1px solid rgba(109,40,217,0.12)">prefix tree</span>
+  const card = TITLE_SCALE
+  const content = TITLE_SCALE * TITLE_CONTENT_SCALE
+  const iconW = Math.round(56 * content * TITLE_ICON_SCALE)
+  const iconH = Math.round(44 * content * TITLE_ICON_SCALE)
+  const pad = Math.round(10 * card)
+  const padBottom = Math.round(8 * card)
+  const gap = Math.round(4 * card)
+  const radius = Math.round(12 * card)
+  const titleSize = Math.round(22 * content)
+  const badgeSize = Math.round(8 * content * TITLE_BADGE_SCALE)
+  const badgePadX = Math.round(6 * content * TITLE_BADGE_SCALE)
+
+  return `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${TITLE_W}px;height:${TITLE_H}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${gap}px;padding:${pad}px ${pad}px ${padBottom}px;border-radius:${radius}px;background:linear-gradient(155deg,#f5f3ff 0%,#ddd6fe 42%,#c4b5fd 100%);border:1.5px solid rgba(109,40,217,0.22);box-shadow:${active ? '0 8px 24px rgba(91,33,182,0.28), 0 0 0 2px rgba(253,224,71,0.5)' : '0 3px 12px rgba(91,33,182,0.14), inset 0 1px 0 rgba(255,255,255,0.65)'};transition:box-shadow 180ms ease" class="concept-title-inner">
+    ${trieIconSvg({ w: iconW, h: iconH })}
+    <div style="font-family:var(--font-display);font-size:${titleSize}px;font-weight:700;color:#1e1b4b;line-height:1;letter-spacing:-0.03em">${escapeHtml(data.title)}</div>
+    <span style="font-family:var(--font-mono);font-size:${badgeSize}px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#5b21b6;background:rgba(255,255,255,0.7);padding:1px ${badgePadX}px;border-radius:999px;border:1px solid rgba(109,40,217,0.12)">prefix tree</span>
   </div>`
 }
 
@@ -77,32 +107,40 @@ function renderDescNode(
   h: number,
   active: boolean,
   content: { title?: string; alias?: string; definition: string },
+  compact = false,
 ): string {
+  const defScale = compact ? CARD_DEF_SCALE : 1
+  const px = (n: number) => `${Math.round(n * defScale)}px`
+  const pad = compact
+    ? `${px(8)} ${px(10)} ${px(9)} ${px(10)}`
+    : '12px 16px 14px 16px'
+  const titleSize = compact ? px(10) : '11px'
+  const aliasSize = compact ? px(9) : '10px'
+  const bodySize = compact ? px(10) : '12px'
+  const lineHeight = compact ? '1.35' : '1.45'
   const titleLine = content.title
-    ? `<p style="margin:0 0 2px;font-family:var(--font-display);font-size:11px;font-weight:700;color:#92400e;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase">${escapeHtml(content.title)}</p>`
+    ? `<p style="margin:0 0 ${px(2)};font-family:var(--font-display);font-size:${titleSize};font-weight:700;color:#92400e;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase">${escapeHtml(content.title)}</p>`
     : ''
   const alias = content.alias
-    ? `<p style="margin:0 0 4px;font-family:var(--font-hand);font-size:10px;color:#b45309;line-height:1.2">${escapeHtml(content.alias)}</p>`
+    ? `<p style="margin:0 0 ${compact ? px(3) : '4px'};font-family:var(--font-hand);font-size:${aliasSize};color:#b45309;line-height:1.2">${escapeHtml(content.alias)}</p>`
     : ''
 
-  return `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;box-sizing:border-box;position:relative;padding:10px 14px 10px 16px;border-radius:10px;background:linear-gradient(165deg,#fffef7 0%,#fef9c3 35%,#ffffff 100%);border:1.5px solid rgba(217,119,6,0.35);border-left:3px solid #f59e0b;box-shadow:${active ? '0 4px 14px rgba(217,119,6,0.16), 0 0 0 2px rgba(253,224,71,0.35)' : '0 2px 8px rgba(217,119,6,0.08), inset 0 1px 0 rgba(255,255,255,0.8)'};pointer-events:none;transition:box-shadow 180ms ease" class="concept-desc-inner">
+  return `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;box-sizing:border-box;position:relative;padding:${pad};border-radius:${compact ? px(8) : '10px'};background:linear-gradient(165deg,#fffef7 0%,#fef9c3 35%,#ffffff 100%);border:1.5px solid rgba(217,119,6,0.35);border-left:3px solid #f59e0b;box-shadow:${active ? '0 4px 14px rgba(217,119,6,0.16), 0 0 0 2px rgba(253,224,71,0.35)' : '0 2px 8px rgba(217,119,6,0.08), inset 0 1px 0 rgba(255,255,255,0.8)'};pointer-events:none;transition:box-shadow 180ms ease" class="concept-desc-inner">
     ${titleLine}
     ${alias}
-    <p style="margin:0;font-family:var(--font-sans);font-size:12px;line-height:1.45;color:#334155">${formatConceptDefinition(content.definition)}</p>
+    <p style="margin:0;font-family:var(--font-sans);font-size:${bodySize};line-height:${lineHeight};color:#334155">${formatConceptDefinition(content.definition)}</p>
   </div>`
 }
 
-function renderAppNode(app: ConceptApplication, w: number, h: number, active: boolean): string {
-  const hook = app.hook
-    ? `<span style="display:block;margin-top:2px;font-family:var(--font-hand);font-size:9px;font-weight:500;color:#64748b;line-height:1.25;word-wrap:break-word;overflow-wrap:break-word;white-space:normal">${escapeHtml(app.hook)}</span>`
-    : ''
-
+function renderAppNode(
+  app: ConceptApplication | ConceptSimulation | ConceptExamples,
+  w: number,
+  h: number,
+  active: boolean,
+): string {
   return `<div xmlns="http://www.w3.org/1999/xhtml" role="presentation" style="width:${w}px;height:${h}px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${active ? '#ffffff' : 'linear-gradient(180deg,#fafafa,#ffffff)'};border:1.5px solid ${active ? app.accent : '#e2e8f0'};border-top:2.5px solid ${app.accent};box-shadow:${active ? `0 4px 12px ${app.accent}35, 0 0 0 1.5px ${app.accent}25` : '0 2px 5px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9)'};pointer-events:none;transition:all 180ms ease">
     <span style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:${app.accent}15">${appIconSvg(app.icon, app.accent, 16)}</span>
-    <span style="min-width:0;flex:1;overflow:hidden">
-      <span style="font-family:var(--font-hand);font-size:11px;font-weight:600;color:#1e293b;line-height:1.2;display:block;word-wrap:break-word;overflow-wrap:break-word;white-space:normal">${escapeHtml(app.label)}</span>
-      ${hook}
-    </span>
+    <span style="min-width:0;flex:1;font-family:var(--font-hand);font-size:${APP_LABEL_FONT_PX}px;font-weight:600;color:#1e293b;line-height:1.2;white-space:nowrap">${escapeHtml(app.label)}</span>
   </div>`
 }
 
@@ -110,15 +148,27 @@ export function D3ConceptGraph({
   data,
   containerRef,
   activeAppId = null,
+  simulationActive = false,
+  examplesActive = false,
   onAppSelect,
+  onSimulationSelect,
+  onExamplesSelect,
   onAppLayout,
 }: D3ConceptGraphProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const activeAppIdRef = useRef(activeAppId)
+  const simulationActiveRef = useRef(simulationActive)
+  const examplesActiveRef = useRef(examplesActive)
   const onAppSelectRef = useRef(onAppSelect)
+  const onSimulationSelectRef = useRef(onSimulationSelect)
+  const onExamplesSelectRef = useRef(onExamplesSelect)
   const onAppLayoutRef = useRef(onAppLayout)
   activeAppIdRef.current = activeAppId
+  simulationActiveRef.current = simulationActive
+  examplesActiveRef.current = examplesActive
   onAppSelectRef.current = onAppSelect
+  onSimulationSelectRef.current = onSimulationSelect
+  onExamplesSelectRef.current = onExamplesSelect
   onAppLayoutRef.current = onAppLayout
 
   useEffect(() => {
@@ -134,13 +184,18 @@ export function D3ConceptGraph({
         data.alias,
         data.applications,
         data.parts ?? [],
+        data.simulation,
+        data.examples,
       )
-      const { width, height, title, parts, desc, apps } = layout
+      const { width, height, title, parts, desc, simulation, examples, apps } = layout
+      const cardLeftLayout = (data.parts?.length ?? 0) > 0
       const titleBottom = nodeAnchorBottom(title)
       const descBottom = nodeAnchorBottom(desc)
-      const leftPart = parts[0]
-      const rightPart = parts[1]
+      const leftPart = cardLeftLayout ? undefined : parts[0]
+      const rightPart = cardLeftLayout ? undefined : parts[1]
       const selectedId = activeAppIdRef.current
+      const simActive = simulationActiveRef.current
+      const exActive = examplesActiveRef.current
 
       d3.select(svgRef.current).selectAll('*').remove()
 
@@ -156,35 +211,79 @@ export function D3ConceptGraph({
         id: string
         d: string
         accent: string
-        kind: 'title' | 'side' | 'app'
+        kind: 'title' | 'side' | 'sim' | 'app' | 'examples'
       }
 
       const sideLinks: ConceptLink[] = []
-      if (leftPart) {
-        sideLinks.push({
-          id: `part-${leftPart.id}-title`,
-          d: linkPath(nodeAnchorRight(leftPart), nodeAnchorLeft(title)),
-          accent: '#d97706',
-          kind: 'side',
-        })
-      }
-      if (rightPart) {
-        sideLinks.push({
-          id: `part-${rightPart.id}-title`,
-          d: linkPath(nodeAnchorLeft(rightPart), nodeAnchorRight(title)),
-          accent: '#d97706',
-          kind: 'side',
-        })
+      if (cardLeftLayout) {
+        for (const part of parts) {
+          sideLinks.push({
+            id: `part-${part.id}-title`,
+            d: linkPath(nodeAnchorRight(title), nodeAnchorLeft(part)),
+            accent: '#d97706',
+            kind: 'side',
+          })
+        }
+      } else {
+        if (leftPart) {
+          sideLinks.push({
+            id: `part-${leftPart.id}-title`,
+            d: linkPath(nodeAnchorRight(leftPart), nodeAnchorLeft(title)),
+            accent: '#d97706',
+            kind: 'side',
+          })
+        }
+        if (rightPart) {
+          sideLinks.push({
+            id: `part-${rightPart.id}-title`,
+            d: linkPath(nodeAnchorLeft(rightPart), nodeAnchorRight(title)),
+            accent: '#d97706',
+            kind: 'side',
+          })
+        }
       }
 
       const links: ConceptLink[] = [
-        {
-          id: 'title-desc',
-          d: linkPathVertical(titleBottom, nodeAnchorTop(desc)),
-          accent: '#7c3aed',
-          kind: 'title',
-        },
+        ...(cardLeftLayout
+          ? []
+          : [
+              {
+                id: 'title-desc',
+                d: linkPathVertical(titleBottom, nodeAnchorTop(desc)),
+                accent: '#7c3aed',
+                kind: 'title' as const,
+              },
+            ]),
         ...sideLinks,
+        ...(examples
+          ? [
+              {
+                id: examples.id,
+                d: linkPathVertical(titleBottom, appAnchorTop(examples)),
+                accent: examples.accent,
+                kind: 'examples' as const,
+              },
+            ]
+          : simulation
+            ? [
+                {
+                  id: simulation.id,
+                  d: linkPathVertical(titleBottom, appAnchorTop(simulation)),
+                  accent: simulation.accent,
+                  kind: 'sim' as const,
+                },
+              ]
+            : []),
+        ...(examples && simulation
+          ? [
+              {
+                id: `${examples.id}-${simulation.id}`,
+                d: linkPathVertical(nodeAnchorBottom(examples), appAnchorTop(simulation)),
+                accent: simulation.accent,
+                kind: 'sim' as const,
+              },
+            ]
+          : []),
         ...apps.map((app) => ({
           id: app.id,
           d: linkPathVertical(descBottom, appAnchorTop(app)),
@@ -204,16 +303,26 @@ export function D3ConceptGraph({
         .attr('fill', 'none')
         .attr('stroke', (d) => d.accent)
         .attr('stroke-width', (d) =>
-          d.id === selectedId ? 3 : d.kind === 'title' ? 2.5 : 1.75,
+          d.id === selectedId || (d.kind === 'sim' && simActive) || (d.kind === 'examples' && exActive)
+            ? 3
+            : d.kind === 'title'
+              ? 2.5
+              : 1.75,
         )
         .attr('stroke-opacity', (d) =>
-          d.id === selectedId ? 0.9 : d.kind === 'title' ? 0.5 : d.kind === 'side' ? 0.5 : 0.4,
+          d.id === selectedId || (d.kind === 'sim' && simActive) || (d.kind === 'examples' && exActive)
+            ? 0.9
+            : d.kind === 'title'
+              ? 0.5
+              : d.kind === 'side'
+                ? 0.5
+                : 0.4,
         )
         .attr('stroke-linecap', 'round')
         .attr('stroke-dasharray', (d) => (d.kind === 'title' ? 'none' : d.kind === 'side' ? '5 4' : '6 4'))
 
       linkPaths
-        .filter((d) => d.kind === 'app')
+        .filter((d) => d.kind === 'app' || d.kind === 'examples')
         .attr('stroke-dasharray', function () {
           const len = (this as SVGPathElement).getTotalLength()
           return `${len} ${len}`
@@ -240,7 +349,7 @@ export function D3ConceptGraph({
             .attr('height', TITLE_H)
             .attr('opacity', 0)
             .style('pointer-events', 'none')
-            .html(() => renderTitleNode(data, selectedId === 'live'))
+            .html(() => renderTitleNode(data, simActive))
             .transition()
             .duration(450)
             .attr('opacity', 1)
@@ -250,7 +359,7 @@ export function D3ConceptGraph({
             .attr('class', 'concept-title-hit')
             .attr('width', TITLE_W)
             .attr('height', TITLE_H)
-            .attr('rx', 12)
+            .attr('rx', Math.round(12 * TITLE_SCALE))
             .attr('fill', 'transparent')
             .style('cursor', 'pointer')
         })
@@ -274,11 +383,17 @@ export function D3ConceptGraph({
         .attr('height', (d) => d.h)
         .style('pointer-events', 'none')
         .html((d) =>
-          renderDescNode(d.w, d.h, selectedId === d.id, {
-            title: d.title,
-            alias: d.alias,
-            definition: d.definition,
-          }),
+          renderDescNode(
+            d.w,
+            d.h,
+            selectedId === d.id,
+            {
+              title: d.id === 'main' ? undefined : d.title,
+              alias: d.alias,
+              definition: d.definition,
+            },
+            cardLeftLayout,
+          ),
         )
 
       partG
@@ -294,25 +409,27 @@ export function D3ConceptGraph({
 
       partG.transition().duration(450).delay((_, i) => 120 + i * 70).attr('opacity', 1)
 
-      g.append('foreignObject')
-        .attr('class', 'concept-desc')
-        .attr('x', desc.x)
-        .attr('y', desc.y)
-        .attr('width', desc.w)
-        .attr('height', desc.h)
-        .attr('opacity', 0)
-        .style('pointer-events', 'none')
-        .html(() =>
-          renderDescNode(desc.w, desc.h, selectedId === 'desc', {
-            title: parts.length > 0 ? data.title : undefined,
-            alias: data.alias,
-            definition: data.definition,
-          }),
-        )
-        .transition()
-        .duration(500)
-        .delay(120 + parts.length * 70)
-        .attr('opacity', 1)
+      if (desc.h > 0) {
+        g.append('foreignObject')
+          .attr('class', 'concept-desc')
+          .attr('x', desc.x)
+          .attr('y', desc.y)
+          .attr('width', desc.w)
+          .attr('height', desc.h)
+          .attr('opacity', 0)
+          .style('pointer-events', 'none')
+          .html(() =>
+            renderDescNode(desc.w, desc.h, selectedId === 'desc', {
+              title: parts.length > 0 ? data.title : undefined,
+              alias: data.alias,
+              definition: data.definition,
+            }),
+          )
+          .transition()
+          .duration(500)
+          .delay(120 + parts.length * 70)
+          .attr('opacity', 1)
+      }
 
       const appG = g
         .append('g')
@@ -350,38 +467,98 @@ export function D3ConceptGraph({
         .delay((_, i) => 380 + i * 80)
         .attr('opacity', 1)
 
-      const appsRowW = appsBlockWidth(apps.length)
-      const appsLabelX = apps.length ? (apps[0].x + appsRowW / 2) : 0
+      if (simulation) {
+        const simG = g
+          .append('g')
+          .attr('class', 'concept-simulation')
+          .attr('data-sim-id', simulation.id)
+          .attr('transform', `translate(${simulation.x},${simulation.y})`)
+          .attr('opacity', 0)
 
-      g.append('text')
-        .attr('x', appsLabelX)
-        .attr('y', (apps[0]?.y ?? 0) - 8)
-        .attr('text-anchor', 'middle')
-        .attr('opacity', 0)
-        .attr('fill', '#94a3b8')
-        .style('font-family', 'var(--font-hand)')
-        .style('font-size', '9px')
-        .style('font-weight', '600')
-        .style('letter-spacing', '0.06em')
-        .style('text-transform', 'uppercase')
-        .text('Applications')
-        .transition()
-        .duration(400)
-        .delay(350)
-        .attr('opacity', 1)
+        simG
+          .append('foreignObject')
+          .attr('width', simulation.w)
+          .attr('height', simulation.h)
+          .style('pointer-events', 'none')
+          .html(renderAppNode(simulation, simulation.w, simulation.h, simActive))
+
+        simG
+          .append('rect')
+          .attr('class', 'concept-sim-hit')
+          .attr('width', simulation.w)
+          .attr('height', simulation.h)
+          .attr('rx', 10)
+          .attr('fill', 'transparent')
+          .style('cursor', 'pointer')
+
+        simG.transition().duration(400).delay(320).attr('opacity', 1)
+      }
+
+      if (examples) {
+        const exG = g
+          .append('g')
+          .attr('class', 'concept-examples')
+          .attr('data-examples-id', examples.id)
+          .attr('transform', `translate(${examples.x},${examples.y})`)
+          .attr('opacity', 0)
+
+        exG
+          .append('foreignObject')
+          .attr('width', examples.w)
+          .attr('height', examples.h)
+          .style('pointer-events', 'none')
+          .html(renderAppNode(examples, examples.w, examples.h, exActive))
+
+        exG
+          .append('rect')
+          .attr('class', 'concept-examples-hit')
+          .attr('width', examples.w)
+          .attr('height', examples.h)
+          .attr('rx', 10)
+          .attr('fill', 'transparent')
+          .style('cursor', 'pointer')
+
+        exG
+          .transition()
+          .duration(400)
+          .delay(380 + apps.length * 80)
+          .attr('opacity', 1)
+      }
+
+      const appsRowW = appsBlockWidth(apps.length, apps[0]?.w)
+      const appsLabelX = apps.length ? apps[0].x + appsRowW / 2 : 0
+
+      if (apps.length > 0) {
+        g.append('text')
+          .attr('x', appsLabelX)
+          .attr('y', apps[0].y - 10)
+          .attr('text-anchor', 'middle')
+          .attr('opacity', 0)
+          .attr('fill', '#475569')
+          .style('font-family', 'var(--font-display)')
+          .style('font-size', '11px')
+          .style('font-weight', '700')
+          .style('letter-spacing', '0.1em')
+          .style('text-transform', 'uppercase')
+          .text('Applications')
+          .transition()
+          .duration(400)
+          .delay(350)
+          .attr('opacity', 1)
+      }
 
       const setHover = (id: string | null) => {
         linkG.selectAll('path[data-link-id]').each(function (linkData) {
           const link = linkData as ConceptLink
           const el = d3.select(this)
-          const selected = selectedId === link.id
+          const selected = selectedId === link.id || (link.kind === 'sim' && simActive) || (link.kind === 'examples' && exActive)
           const hover =
             id === link.id ||
             (id === 'desc' && link.id === 'title-desc') ||
             (id != null && link.id === `part-${id}-title`) ||
-            (id === 'title' && (link.kind === 'title' || link.kind === 'side'))
+            (id === 'title' && (link.kind === 'title' || link.kind === 'side' || link.kind === 'sim'))
           const on = selected || hover
-          const dim = (selectedId !== null || id !== null) && !on
+          const dim = (selectedId !== null || simActive || exActive || id !== null) && !on
           el.attr('stroke-width', on ? 3 : link.kind === 'title' ? 2.5 : 1.75).attr(
             'stroke-opacity',
             dim ? 0.15 : on ? 0.9 : link.kind === 'title' ? 0.5 : link.kind === 'side' ? 0.5 : 0.4,
@@ -390,11 +567,17 @@ export function D3ConceptGraph({
 
         partG.selectAll('foreignObject').html(function (partData) {
           const part = partData as (typeof parts)[0]
-          return renderDescNode(part.w, part.h, selectedId === part.id || id === part.id, {
-            title: part.title,
-            alias: part.alias,
-            definition: part.definition,
-          })
+          return renderDescNode(
+            part.w,
+            part.h,
+            selectedId === part.id || id === part.id,
+            {
+              title: part.id === 'main' ? undefined : part.title,
+              alias: part.alias,
+              definition: part.definition,
+            },
+            cardLeftLayout,
+          )
         })
 
         appG.selectAll('foreignObject').html(function (appData) {
@@ -403,15 +586,29 @@ export function D3ConceptGraph({
         })
 
         g.select('.concept-title foreignObject').html(() =>
-          renderTitleNode(data, selectedId === 'live' || id === 'title'),
+          renderTitleNode(data, simActive || id === 'title'),
         )
-        g.select('.concept-desc foreignObject').html(() =>
-          renderDescNode(desc.w, desc.h, id === 'desc', {
-            title: parts.length > 0 ? data.title : undefined,
-            alias: data.alias,
-            definition: data.definition,
-          }),
-        )
+
+        if (simulation) {
+          g.select('.concept-simulation foreignObject').html(() =>
+            renderAppNode(simulation, simulation.w, simulation.h, simActive || id === simulation.id),
+          )
+        }
+
+        if (examples) {
+          g.select('.concept-examples foreignObject').html(() =>
+            renderAppNode(examples, examples.w, examples.h, exActive || id === examples.id),
+          )
+        }
+        if (desc.h > 0) {
+          g.select('.concept-desc foreignObject').html(() =>
+            renderDescNode(desc.w, desc.h, id === 'desc', {
+              title: parts.length > 0 ? data.title : undefined,
+              alias: data.alias,
+              definition: data.definition,
+            }),
+          )
+        }
       }
 
       appG
@@ -426,19 +623,36 @@ export function D3ConceptGraph({
       g.select('.concept-title rect.concept-title-hit')
         .on('click', (event) => {
           event.stopPropagation()
-          const live = data.applications.find((a) => a.view === 'trie')
-          if (live) onAppSelectRef.current?.(live)
+          onSimulationSelectRef.current?.()
         })
         .on('mouseenter', () => setHover('title'))
+        .on('mouseleave', () => setHover(null))
+
+      g.select('.concept-simulation rect.concept-sim-hit')
+        .on('click', (event) => {
+          event.stopPropagation()
+          onSimulationSelectRef.current?.()
+        })
+        .on('mouseenter', () => setHover(simulation?.id ?? 'title'))
+        .on('mouseleave', () => setHover(null))
+
+      g.select('.concept-examples rect.concept-examples-hit')
+        .on('click', (event) => {
+          event.stopPropagation()
+          onExamplesSelectRef.current?.()
+        })
+        .on('mouseenter', () => setHover(examples?.id ?? null))
         .on('mouseleave', () => setHover(null))
 
       partG
         .on('mouseenter', (_, d) => setHover(d.id))
         .on('mouseleave', () => setHover(null))
 
-      g.select('.concept-desc')
-        .on('mouseenter', () => setHover('desc'))
-        .on('mouseleave', () => setHover(null))
+      if (desc.h > 0) {
+        g.select('.concept-desc')
+          .on('mouseenter', () => setHover('desc'))
+          .on('mouseleave', () => setHover(null))
+      }
 
       onAppLayoutRef.current?.(
         apps.map((app) => ({
@@ -453,7 +667,7 @@ export function D3ConceptGraph({
     const ro = new ResizeObserver(draw)
     ro.observe(containerRef.current)
     return () => ro.disconnect()
-  }, [data, containerRef, activeAppId])
+  }, [data, containerRef, activeAppId, simulationActive, examplesActive])
 
   return (
     <svg
