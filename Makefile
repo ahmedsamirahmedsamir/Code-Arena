@@ -1,28 +1,38 @@
-.PHONY: test test-all test-problem test-phase test-topic fmt vet
+.PHONY: test fmt vet dev dev-web build-web install-web lint-web preview-web
+.PHONY: test-problem test-phase test-topic test-all build-api dev-api
 
-# Run all tests
-test-all:
-	go test ./...
-
-# Run tests for a specific problem folder
-test-problem:
-	@test -n "$(PROBLEM)" || (echo "Usage: make test-problem PROBLEM=problems/phase-01-trie-dp-greedy/17-trie/my-problem" && exit 1)
-	go test -v ./$(PROBLEM)/...
-
-# Run all tests under a phase, e.g. make test-phase PHASE=phase-01-trie-dp-greedy
-test-phase:
-	@test -n "$(PHASE)" || (echo "Usage: make test-phase PHASE=phase-01-trie-dp-greedy" && exit 1)
-	go test -v ./problems/$(PHASE)/...
-
-# Run all tests under a topic folder
-test-topic:
-	@test -n "$(TOPIC)" || (echo "Usage: make test-topic TOPIC=problems/phase-01-trie-dp-greedy/17-trie" && exit 1)
-	go test -v ./$(TOPIC)/...
-
-test: test-all
+# Go (run from backend/)
+test:
+	$(MAKE) -C backend test
 
 fmt:
-	go fmt ./...
+	$(MAKE) -C backend fmt
 
 vet:
-	go vet ./...
+	$(MAKE) -C backend vet
+
+test-problem test-phase test-topic test-all:
+	$(MAKE) -C backend $@
+
+# Frontend (run from frontend/)
+dev dev-web:
+	$(MAKE) -C frontend dev
+
+build-web:
+	$(MAKE) -C frontend build
+
+install-web:
+	$(MAKE) -C frontend install
+
+lint-web:
+	$(MAKE) -C frontend lint
+
+preview-web:
+	$(MAKE) -C frontend preview
+
+# API + static (production-style)
+build-api:
+	cd backend && go build -o ../bin/codearena-api ./cmd/api
+
+dev-api:
+	cd backend && go run ./cmd/api

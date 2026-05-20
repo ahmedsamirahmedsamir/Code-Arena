@@ -1,60 +1,32 @@
 # Code Arena
 
-Go workspace for learning data structures, algorithms, and problem solving — **hardest topics first**, working backward to fundamentals.
+Interview prep studio — **hardest topics first**, with a React learning site and Go solutions in one repo.
 
-## Approach
-
-Topics are ordered **17 → 1** (reverse of the classic curriculum). Each phase groups related areas. Work through phases in order; within a phase, follow the topic order listed in that phase's README.
-
-| Phase | Topics (solve in this order) |
-|-------|------------------------------|
-| **1** | Trie → Dynamic Programming → Greedy |
-| **2** | Heap → Graph → BST → Tree |
-| **3** | Backtracking → Recursion |
-| **4** | Linked List → Queue → Stack |
-| **5** | Hashing → Sorting → Searching |
-| **6** | String → Arrays & Matrix |
-
-### Full topic map (classic order → your order)
-
-| # | Topic | Phase |
-|---|-------|-------|
-| 17 | Trie | 1 |
-| 16 | Dynamic Programming | 1 |
-| 15 | Greedy | 1 |
-| 14 | Graph | 2 |
-| 13 | Heap / Priority Queue | 2 |
-| 12 | BST | 2 |
-| 11 | Tree | 2 |
-| 10 | Backtracking | 3 |
-| 9 | Recursion | 3 |
-| 8 | Linked List | 4 |
-| 7 | Queue | 4 |
-| 6 | Stack | 4 |
-| 5 | Hashing | 5 |
-| 4 | Sorting | 5 |
-| 3 | Searching | 5 |
-| 2 | String | 6 |
-| 1 | Arrays & Matrix | 6 |
-
-## Structure
+## Monorepo layout
 
 ```
 .
-├── datastructures/          # Build core DS from scratch as you reach each topic
-├── problems/
-│   ├── _template/             # Copy when adding a new problem
-│   ├── phase-01-trie-dp-greedy/
-│   ├── phase-02-heap-graph-trees/
-│   ├── phase-03-backtracking-recursion/
-│   ├── phase-04-linkedlist-queue-stack/
-│   ├── phase-05-hashing-sorting-searching/
-│   └── phase-06-strings-arrays-matrix/
-├── Makefile
-└── go.mod
+├── frontend/          # React + Vite — static curriculum, explanations, UI
+├── backend/           # Go — data structures, problems, tests, optional API
+├── Makefile           # shortcuts for test / dev / build
+└── README.md
 ```
 
-## Commands
+### Frontend (learning site)
+
+Trie-first landing with interactive visualizer, plus per-problem pages with:
+
+- **Concept**, **grown-up**, **kids**, and **scenario** explanations
+- **Go** code samples (more languages later)
+- Progress badges and **Your track** (in-progress / completed) — update status in `frontend/src/content/curriculum.ts`
+- Problem search, prev/next navigation, copyable `make test-problem` commands
+
+```bash
+cd frontend && npm install && npm run dev
+# → http://localhost:8765
+```
+
+### Backend (Go practice)
 
 ```bash
 # All tests
@@ -64,27 +36,55 @@ make test
 make test-problem PROBLEM=problems/phase-06-strings-arrays-matrix/01-arrays-matrix/two-sum
 
 # Entire phase
-make test-phase PHASE=phase-01-trie-dp-greedy
-
-# Entire topic
-make test-topic TOPIC=problems/phase-01-trie-dp-greedy/17-trie
+make test-phase PHASE=phase-01-trie-bst-tree
 
 make fmt
 make vet
 ```
 
-## Adding a problem
+Paths are relative to `backend/` when using the Makefile from the repo root.
 
-1. Copy `problems/_template/` into the topic folder, e.g.  
-   `problems/phase-01-trie-dp-greedy/17-trie/implement-trie/`
-2. Rename the package in `solution.go` and `solution_test.go`
-3. Implement and test
-4. Run `make test-problem PROBLEM=problems/phase-01-trie-dp-greedy/17-trie/implement-trie`
+### Optional API server
 
-Each problem gets its own subfolder with `solution.go` + `solution_test.go`.
+Serves `/api/health` and can host the built frontend for deployment:
+
+```bash
+cd frontend && npm run build
+make dev-api   # from repo root — http://localhost:8080
+```
+
+## Curriculum approach
+
+Topics are ordered **17 → 1** (reverse of the classic curriculum). See the site’s topic map or phase READMEs under `backend/problems/`.
+
+| Phase | Topics (solve in this order) |
+|-------|------------------------------|
+| **1** | Trie → BST → Tree |
+| **2** | Dynamic Programming → Greedy → Graph |
+| **3** | Heap → Backtracking → Recursion |
+| **4** | Linked List → Queue → Stack |
+| **5** | Hashing → Sorting → Searching |
+| **6** | String → Arrays & Matrix |
+
+## Adding content
+
+1. **Problem in Go** — copy `backend/problems/_template/` into the right topic folder.
+2. **Site entry** — add the problem in `frontend/src/content/curriculum.ts` with explanations and `code.golang`.
+3. **Mark progress** — set `status: 'in-progress' | 'completed'` on that problem.
+
+No database or auth — everything is static TypeScript content plus Go source.
 
 ## Current focus
 
-**Phase 1 → Topic 17: Trie** — start in `problems/phase-01-trie-dp-greedy/17-trie/` and `datastructures/trie/`.
+**Phase 1 → Trie** — `backend/datastructures/trie/` and `frontend/src/content/data-structures/trie/`.
 
-See [problems/phase-01-trie-dp-greedy/README.md](problems/phase-01-trie-dp-greedy/README.md) for suggested problems.
+### Adding a data structure (frontend)
+
+Mirror the trie layout under `frontend/src/content/data-structures/<id>/`:
+
+- `concept.ts` — definition graph (`ConceptGraphData`)
+- `applications.ts` — interactive demos (optional)
+- `go-snippets.ts` — code tabs (optional)
+- Register in `frontend/src/content/data-structures/index.ts`
+
+Visualizer logic lives in `frontend/src/lib/<id>/`; route-scoped session contexts go in `frontend/src/contexts/`.
