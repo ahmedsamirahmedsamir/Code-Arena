@@ -24,7 +24,7 @@ function PageFallback() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}>
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route element={<Layout />}>
