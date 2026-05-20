@@ -1,7 +1,20 @@
+import { useEffect, useState } from 'react'
+import { Code2, GitBranch } from 'lucide-react'
 import { CodeBlock } from '@/components/CodeBlock'
+import { ExampleTrieIllustration } from '@/components/ExampleTrieIllustration'
 import { HighlightedText } from '@/components/HighlightedText'
 import { TRIE_EXAMPLES } from '@/content/data-structures'
+import { TRIE_EXAMPLE_ILLUSTRATIONS } from '@/content/data-structures/trie/example-illustrations'
+import { getExampleMemorize } from '@/content/data-structures/trie/example-memorize'
+import {
+  getExampleExtensionCode,
+  getExampleFoundationCode,
+  getExampleFullCode,
+  TRIE_FOUNDATION_TITLE,
+} from '@/content/data-structures/trie/example-solutions'
 import { useTrieSession } from '@/contexts/TrieSessionContext'
+
+type ExamplePanelTab = 'illustration' | 'code'
 
 const PROBLEM_SET_ACCENT: Record<string, { border: string; text: string; dot: string }> = {
   'Fundamental String Operations': {
@@ -41,14 +54,51 @@ function groupExamplesBySet() {
 
 export function TrieExamplesPanel() {
   const { activeExampleId, setActiveExampleId } = useTrieSession()
+  const [panelTab, setPanelTab] = useState<ExamplePanelTab>('illustration')
   const active =
     TRIE_EXAMPLES.find((example) => example.id === activeExampleId) ?? TRIE_EXAMPLES[0]
+  const illustration = TRIE_EXAMPLE_ILLUSTRATIONS[active.id]
+  const extensionCode = getExampleExtensionCode(active.id)
+  const fullCode = getExampleFullCode(active.id)
+  const foundationCode = getExampleFoundationCode()
+  const { memorize, memorizeHint } = getExampleMemorize(active.id)
   const setAccent = PROBLEM_SET_ACCENT[active.problemSet] ?? PROBLEM_SET_ACCENT['Fundamental String Operations']
+  const activeIndex = TRIE_EXAMPLES.findIndex((example) => example.id === active.id) + 1
   const groups = groupExamplesBySet()
   let exampleIndex = 0
 
+  useEffect(() => {
+    setPanelTab('illustration')
+  }, [active.id])
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-[linear-gradient(180deg,#fffef9_0%,#ffffff_38%,#f8fafc_100%)] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_8px_24px_rgba(15,23,42,0.06)]">
+      <header
+        aria-labelledby="examples-section-heading"
+        className={`shrink-0 border-b border-dashed px-4 py-3 sm:px-5 ${setAccent.border}`}
+        style={{ borderBottomWidth: 1 }}
+      >
+        <div className="flex items-center gap-3">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white font-mono text-sm font-bold tabular-nums shadow-sm ${setAccent.text}`}
+            aria-hidden
+          >
+            {String(activeIndex).padStart(2, '0')}
+          </span>
+          <div className="min-w-0">
+            <p className={`font-hand text-[10px] font-bold uppercase tracking-[0.14em] ${setAccent.text}`}>
+              {active.problemSet}
+            </p>
+            <h2
+              id="examples-section-heading"
+              className="truncate font-[family-name:var(--font-display)] text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl"
+            >
+              <HighlightedText text={active.title} variant="title" />
+            </h2>
+          </div>
+        </div>
+      </header>
+
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <nav
           aria-label="Trie examples"
@@ -103,49 +153,112 @@ export function TrieExamplesPanel() {
         </nav>
 
         <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-0 lg:grid-cols-2">
-          <section
-            aria-labelledby="example-problem-heading"
-            className="min-h-0 overflow-y-auto border-b border-slate-200/80 lg:border-b-0 lg:border-r"
-          >
-            <header
-              className={`border-b border-dashed bg-[linear-gradient(165deg,#fffef7_0%,#fef9c3_28%,#ffffff_100%)] px-5 py-5 ${setAccent.border}`}
-              style={{ borderBottomWidth: 1 }}
-            >
-              <div className="flex items-center gap-2">
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${setAccent.dot}`} aria-hidden />
-                <p
-                  className={`font-hand text-[11px] font-bold uppercase tracking-[0.16em] ${setAccent.text}`}
-                >
-                  {active.problemSet}
-                </p>
-              </div>
-              <h2
-                id="example-problem-heading"
-                className="mt-2 font-[family-name:var(--font-display)] text-[1.65rem] font-bold leading-[1.15] tracking-tight text-slate-900"
-              >
-                <HighlightedText text={active.title} variant="title" />
-              </h2>
-              <div className="mt-3 h-px w-12 bg-gradient-to-r from-amber-400/80 to-transparent" aria-hidden />
-            </header>
+          <section aria-labelledby="example-problem-heading" className="min-h-0 overflow-y-auto border-b border-slate-200/80 lg:border-b-0 lg:border-r">
+            <h3 id="example-problem-heading" className="sr-only">
+              Problem details
+            </h3>
 
-            <div className="px-5 py-5">
-              <p className="font-hand text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                Problem
-              </p>
-              <p className="mt-2 text-[15px] leading-[1.72] text-slate-600">
+            <div className="space-y-3 px-4 py-3">
+              <p className="text-[13px] leading-snug text-slate-600">
                 <HighlightedText text={active.statement} variant="body" />
               </p>
+
+              <ul className="space-y-0.5 text-[12px] leading-snug text-slate-500">
+                {active.constraints.map((item) => (
+                  <li key={item} className="flex gap-1.5">
+                    <span className="text-slate-300" aria-hidden>
+                      ·
+                    </span>
+                    <HighlightedText text={item} variant="body" />
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] text-slate-500">
+                  {active.complexity.time}
+                </span>
+                <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] text-slate-500">
+                  {active.complexity.space}
+                </span>
+              </div>
+
+              <div className="rounded-md border border-slate-200/80 bg-slate-50/60 px-2.5 py-2 font-mono text-[11px] leading-snug">
+                <span className="text-slate-600">{active.io.input}</span>
+                <span className="mx-1.5 text-slate-300">→</span>
+                <span className="font-medium text-emerald-700">{active.io.output}</span>
+              </div>
             </div>
           </section>
 
-          <section aria-labelledby="example-code-heading" className="min-h-0 overflow-y-auto bg-slate-50/40 p-4 lg:p-5">
-            <p
-              id="example-code-heading"
-              className="mb-3 font-hand text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400"
-            >
-              Go implementation
-            </p>
-            <CodeBlock code={active.code} language="go" title={`${active.id}.go`} />
+          <section
+            aria-labelledby="example-solution-heading"
+            className="flex min-h-0 flex-col overflow-hidden bg-slate-50/40"
+          >
+            <div className="shrink-0 border-b border-slate-200/80 bg-white/80 px-4 py-2 backdrop-blur-sm">
+              <div
+                role="tablist"
+                aria-label="Example solution views"
+                className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelTab === 'illustration'}
+                  onClick={() => setPanelTab('illustration')}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    panelTab === 'illustration'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <GitBranch className="h-3.5 w-3.5" aria-hidden />
+                  Illustration
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelTab === 'code'}
+                  onClick={() => setPanelTab('code')}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    panelTab === 'code'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Code2 className="h-3.5 w-3.5" aria-hidden />
+                  Code
+                </button>
+              </div>
+            </div>
+
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 lg:p-4">
+              <h3 id="example-solution-heading" className="sr-only">
+                {panelTab === 'illustration' ? 'Trie illustration' : 'Full Go solution'}
+              </h3>
+              {panelTab === 'illustration' ? (
+                <ExampleTrieIllustration
+                  words={illustration.words}
+                  query={illustration.query}
+                  displayQuery={illustration.displayQuery}
+                  pathStatus={illustration.pathStatus}
+                  highlightWordEnds={illustration.highlightWordEnds}
+                  wordCounts={illustration.wordCounts}
+                  operation={illustration.operation}
+                  expected={illustration.expected}
+                />
+              ) : (
+                <CodeBlock
+                    code={extensionCode}
+                    copyCode={fullCode}
+                    language="go"
+                    title={`${active.id}.go`}
+                    memorize={memorize}
+                    memorizeHint={memorizeHint}
+                    foundationCode={{ title: TRIE_FOUNDATION_TITLE, code: foundationCode }}
+                  />
+              )}
+            </div>
           </section>
         </div>
       </div>

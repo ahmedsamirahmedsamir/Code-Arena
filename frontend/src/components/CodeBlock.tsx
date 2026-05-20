@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
+import { CollapsedCodeSection } from '@/components/CollapsedCodeSection'
 import { MemorizeSection } from '@/components/MemorizeSection'
 import { SketchBox } from '@/components/sketch'
 import { WiredSketchButton } from '@/components/wired'
@@ -14,13 +15,26 @@ interface CodeBlockProps {
   title?: string
   memorize?: string
   memorizeHint?: string
+  /** Collapsed shared foundation shown above the example-specific code */
+  foundationCode?: { title: string; code: string }
+  /** Full source copied to clipboard — defaults to `code` */
+  copyCode?: string
 }
 
-export function CodeBlock({ code, language = 'go', title, memorize, memorizeHint }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  language = 'go',
+  title,
+  memorize,
+  memorizeHint,
+  foundationCode,
+  copyCode,
+}: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
+  const clipboardText = copyCode ?? code
 
   async function copy() {
-    await navigator.clipboard.writeText(code)
+    await navigator.clipboard.writeText(clipboardText)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -29,6 +43,14 @@ export function CodeBlock({ code, language = 'go', title, memorize, memorizeHint
     <div className="flex flex-col gap-0">
       {memorize && memorizeHint ? (
         <MemorizeSection memorize={memorize} hint={memorizeHint} language={language} />
+      ) : null}
+
+      {foundationCode ? (
+        <CollapsedCodeSection
+          title={foundationCode.title}
+          code={foundationCode.code}
+          language={language}
+        />
       ) : null}
 
       <SketchBox fill="#f8fafc" stroke="#64748b" seed={300} padding="0" roughness={1.4}>

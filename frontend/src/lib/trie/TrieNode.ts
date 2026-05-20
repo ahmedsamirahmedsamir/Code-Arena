@@ -2,12 +2,15 @@ export class TrieNode {
   char: string
   children: Map<string, TrieNode>
   isEndOfWord: boolean
+  /** Insertion count at terminal nodes (frequency trie) */
+  count: number
   id: string
 
   constructor(char = '', id = 'root') {
     this.char = char
     this.children = new Map()
     this.isEndOfWord = false
+    this.count = 0
     this.id = id
   }
 }
@@ -16,6 +19,8 @@ export interface D3HierarchyNode {
   name: string
   id: string
   isEndOfWord: boolean
+  /** Shown on diagram when > 0 */
+  terminalCount?: number
   children?: D3HierarchyNode[]
 }
 
@@ -40,6 +45,23 @@ export class Trie {
       current = current.children.get(char)!
     }
     current.isEndOfWord = true
+  }
+
+  /** Insert `word` and add `amount` to the terminal count (frequency trie). */
+  incrementWord(word: string, amount = 1): void {
+    let current = this.root
+    let path = 'root'
+
+    for (const char of word) {
+      path += `-${char}`
+      if (!current.children.has(char)) {
+        this.nodeCounter++
+        current.children.set(char, new TrieNode(char, path))
+      }
+      current = current.children.get(char)!
+    }
+    current.isEndOfWord = true
+    current.count += amount
   }
 
   search(word: string): boolean {
@@ -124,6 +146,7 @@ export class Trie {
       name: node.char === '' ? 'Root' : node.char,
       id: node.id,
       isEndOfWord: node.isEndOfWord,
+      ...(node.isEndOfWord && node.count > 0 ? { terminalCount: node.count } : {}),
     }
 
     if (node.children.size > 0) {

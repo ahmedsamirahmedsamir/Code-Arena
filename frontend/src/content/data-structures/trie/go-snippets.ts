@@ -59,6 +59,17 @@ func (t *Trie) StartsWith(prefix string) bool {
 	return true
 }`)
 
+/** Shared across trie examples — Node struct plus Insert, Search, StartsWith */
+export const TRIE_COMMON_CODE = compactCode(
+  `${TRIE_DEFINITION_CODE}
+
+${TRIE_INSERT_CODE}
+
+${TRIE_SEARCH_CODE}
+
+${TRIE_STARTS_WITH_CODE}`,
+)
+
 export type TrieCodeTabId = 'definition' | 'insert' | 'search' | 'startsWith'
 
 export type TrieCodeTab = {

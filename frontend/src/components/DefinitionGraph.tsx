@@ -46,7 +46,7 @@ export function DefinitionGraph({
     <section aria-label={data.title} className="shrink-0">
       <div
         ref={containerRef}
-        className="relative w-full shrink-0 overflow-x-auto bg-[radial-gradient(circle_at_22%_42%,rgba(253,224,71,0.1),transparent_38%),radial-gradient(circle_at_50%_38%,rgba(139,92,246,0.1),transparent_40%),radial-gradient(circle_at_78%_42%,rgba(253,224,71,0.09),transparent_38%),radial-gradient(circle_at_50%_88%,rgba(99,102,241,0.08),transparent_40%)]"
+        className="relative w-full shrink-0 overflow-x-auto bg-transparent"
         style={{ height: minHeight, minWidth }}
       >
         <D3ConceptGraph

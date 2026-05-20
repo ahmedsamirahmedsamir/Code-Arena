@@ -21,21 +21,21 @@ export function MemorizeSection({ memorize, hint, language = 'go' }: MemorizeSec
       roughness={1.5}
       className="border-b-2 border-dashed border-violet-200"
     >
-      <p className="border-b border-dashed border-violet-200/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-violet-900">
-        Memorize this
-      </p>
-      <p className="px-2 py-1 text-[10px] leading-snug text-violet-900/90">{hint}</p>
-      <div className="px-2 pb-1.5">
-        <SketchHighlight type="box" color="#7c3aed" strokeWidth={1.25} padding={2} animate>
-          <div className="inline-block w-fit max-w-full rounded-sm bg-violet-50/70">
+      <div className="flex items-baseline justify-between gap-2 border-b border-dashed border-violet-200/80 px-3 py-1.5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-900">
+          Memorize
+        </p>
+        <p className="text-right text-[11px] leading-snug text-violet-800/80">{hint}</p>
+      </div>
+      <div className="px-3 py-2.5">
+        <SketchHighlight type="box" color="#7c3aed" strokeWidth={1.5} padding={3} animate>
+          <div className="w-full max-w-full rounded-sm bg-violet-50/70">
             <Suspense
               fallback={
-                <pre className="overflow-x-auto px-1.5 py-0.5 font-mono text-[10px] leading-snug text-slate-700">
-                  {memorize}
-                </pre>
+                <pre className="overflow-x-auto px-2 py-1.5 font-mono text-sm text-slate-700">{memorize}</pre>
               }
             >
-              <LazyHighlighter code={memorize} language={language} compact />
+              <LazyHighlighter code={memorize} language={language} size="large" />
             </Suspense>
           </div>
         </SketchHighlight>

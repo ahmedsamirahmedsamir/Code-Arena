@@ -21,22 +21,29 @@ export const APP_W_MIN = 148
 /** @deprecated use bottomRowNodeWidth — kept for tests and fallbacks */
 export const APP_W = APP_W_MIN
 export const APP_H_MIN = 46
-export const APP_PAD_X = 10
+export const APP_PAD_LEFT = 18
+export const APP_PAD_RIGHT = 10
+/** @deprecated use APP_PAD_LEFT + APP_PAD_RIGHT */
+export const APP_PAD_X = APP_PAD_LEFT
 export const APP_PAD_Y = 8
 export const APP_ICON_BOX = 28
-export const APP_LABEL_FONT_PX = 14
-export const APP_LABEL_CHAR_W = 8.6
-export const APP_LABEL_LINE_H = 18
+export const APP_LABEL_FONT_PX = 17
+export const APP_LABEL_CHAR_W = 10.4
+export const APP_LABEL_LINE_H = 21
 export const APP_INNER_GAP = 8
 export const APP_GAP = 8
 export const ROW_GAP = 12
 export const APPS_LABEL_GAP = 22
+/** Extra rightward shift for the application button row (card-left layout). */
+export const APP_ROW_SHIFT_RIGHT = 72
 export const PART_TITLE_H = 14
 export const GRAPH_V_PAD = 0
 export const GRAPH_PAD_LEFT = 20
 /** @deprecated use GRAPH_PAD_LEFT */
 export const GRAPH_H_MARGIN = GRAPH_PAD_LEFT
 export const HUB_GAP = 14
+/** Extra inset for the stacked definition column (right of the title card). */
+export const DEF_COLUMN_OFFSET = 16
 export const TITLE_DESC_GAP = 10
 export const DEF_STACK_GAP = 5
 /** Stacked definition cards — 4× title width, plus layout scale. */
@@ -74,14 +81,14 @@ export function descHeight(
 }
 
 export function appTextAreaWidth(nodeWidth = APP_W_MIN): number {
-  return nodeWidth - APP_PAD_X * 2 - APP_ICON_BOX - APP_INNER_GAP
+  return nodeWidth - APP_PAD_LEFT - APP_PAD_RIGHT - APP_ICON_BOX - APP_INNER_GAP
 }
 
 /** Width for one application / simulation card from its label. */
 export function appNodeWidth(app: { label: string; hook?: string }): number {
   const textW = app.label.length * APP_LABEL_CHAR_W
   return Math.ceil(
-    Math.max(APP_W_MIN, APP_PAD_X * 2 + APP_ICON_BOX + APP_INNER_GAP + textW + 8),
+    Math.max(APP_W_MIN, APP_PAD_LEFT + APP_PAD_RIGHT + APP_ICON_BOX + APP_INNER_GAP + textW + 8),
   )
 }
 
@@ -250,7 +257,7 @@ export function layoutConceptGraph(
     const stackH =
       defHeights.reduce((sum, h) => sum + h, 0) + (stacked.length - 1) * DEF_STACK_GAP
     hubRowH = Math.max(TITLE_H, stackH)
-    hubContentW = TITLE_W + HUB_GAP + CARD_DEF_W
+    hubContentW = TITLE_W + HUB_GAP + DEF_COLUMN_OFFSET + CARD_DEF_W
 
     let defY = hubY + (hubRowH - stackH) / 2
     positionedParts = stacked.map((item, index) => {
@@ -309,7 +316,7 @@ export function layoutConceptGraph(
     descX = centerX - mainW / 2
   }
 
-  const width = Math.max(
+  let width = Math.max(
     containerWidth,
     hubContentW + GRAPH_PAD_LEFT,
     rowW + GRAPH_PAD_LEFT,
@@ -321,10 +328,11 @@ export function layoutConceptGraph(
     const hubStartX = GRAPH_PAD_LEFT
     titleX = hubStartX
     titleY = hubY + (hubRowH - TITLE_H) / 2
-    descX = hubStartX + TITLE_W + HUB_GAP
+    const defColumnX = hubStartX + TITLE_W + HUB_GAP + DEF_COLUMN_OFFSET
+    descX = defColumnX
     positionedParts = positionedParts.map((part) => ({
       ...part,
-      x: hubStartX + TITLE_W + HUB_GAP,
+      x: defColumnX,
     }))
   } else if (positionedParts.length === 0) {
     titleX = centerX - TITLE_W / 2
@@ -335,13 +343,21 @@ export function layoutConceptGraph(
   const rowH = Math.max(appsH, simStackH)
   const height = appsY + rowH + GRAPH_V_PAD
   const rowStartX = Math.max(GRAPH_PAD_LEFT, centerX - rowW / 2)
-  const appsStartX = rowStartX + simColumnW + gapBeforeApps
+  const titleCenterX = titleX + TITLE_W / 2
+  const simColumnX =
+    useCardLeftLayout && simColumnW > 0 ? titleCenterX - nodeW / 2 : rowStartX
+  const appsMinX = simColumnX + simColumnW + gapBeforeApps
+  const appsStartX =
+    useCardLeftLayout && appsW > 0
+      ? Math.max(appsMinX, centerX - appsW / 2 + APP_ROW_SHIFT_RIGHT)
+      : appsMinX
+  const rowContentRight = appsStartX + appsW
   const simStackY = appsY + (rowH - simStackH) / 2
 
   const positionedExamples = examples
     ? {
         ...examples,
-        x: rowStartX,
+        x: simColumnX,
         y: simStackY,
         w: nodeW,
         h: examplesH,
@@ -351,12 +367,14 @@ export function layoutConceptGraph(
   const positionedSimulation = simulation
     ? {
         ...simulation,
-        x: rowStartX,
+        x: simColumnX,
         y: examples ? simStackY + examplesH + simStackGap : simStackY + (rowH - simulationH) / 2,
         w: nodeW,
         h: simulationH,
       }
     : undefined
+
+  width = Math.max(width, rowContentRight, simColumnX + simColumnW)
 
   return {
     width,

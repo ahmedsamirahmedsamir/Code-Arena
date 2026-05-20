@@ -19,6 +19,9 @@ import {
   nodeAnchorRight,
   nodeAnchorTop,
   APP_LABEL_FONT_PX,
+  APP_PAD_LEFT,
+  APP_PAD_RIGHT,
+  APP_PAD_Y,
   CARD_DEF_SCALE,
   TITLE_BADGE_SCALE,
   TITLE_CONTENT_SCALE,
@@ -69,15 +72,17 @@ function trieIconSvg(size: { w: number; h: number } = { w: 56, h: 44 }): string 
   </svg>`
 }
 
-function appIconSvg(icon: ConceptIcon, accent: string, size = 18): string {
+const APP_ICON_INK = '#1e293b'
+
+function appIconSvg(icon: ConceptIcon, size = 18): string {
   const icons: Record<ConceptIcon, string> = {
     trie: trieIconSvg({ w: size + 8, h: Math.round(size * 0.78) }),
-    search: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>`,
-    sparkles: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M12 3 L13.5 8.5 L19 10 L13.5 11.5 L12 17 L10.5 11.5 L5 10 L10.5 8.5 Z"/><path d="M19 3 L19.8 5.5 L22 6.2 L19.8 7 L19 9.5 L18.2 7 L16 6.2 L18.2 5.5 Z"/></svg>`,
-    book: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M5 4 C5 4 8 3 12 5 C16 3 19 4 19 4 V18 C19 18 16 17 12 19 C8 17 5 18 5 18 Z"/><path d="M12 5 V19"/></svg>`,
-    layers: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M12 3 L21 8 L12 13 L3 8 Z"/><path d="M3 14 L12 19 L21 14"/><path d="M3 10 L12 15 L21 10"/></svg>`,
-    tree: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5 L7 13 M12 7.5 L17 13 M7 13 L5 18 M7 13 L9 18 M17 13 L15 18 M17 13 L19 18"/></svg>`,
-    code: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M8 6 L3 12 L8 18"/><path d="M16 6 L21 12 L16 18"/><path d="M14 4 L10 20"/></svg>`,
+    search: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${APP_ICON_INK}" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>`,
+    sparkles: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${APP_ICON_INK}" stroke-width="2" stroke-linecap="round"><path d="M12 3 L13.5 8.5 L19 10 L13.5 11.5 L12 17 L10.5 11.5 L5 10 L10.5 8.5 Z"/><path d="M19 3 L19.8 5.5 L22 6.2 L19.8 7 L19 9.5 L18.2 7 L16 6.2 L18.2 5.5 Z"/></svg>`,
+    book: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${APP_ICON_INK}" stroke-width="2" stroke-linecap="round"><path d="M5 4 C5 4 8 3 12 5 C16 3 19 4 19 4 V18 C19 18 16 17 12 19 C8 17 5 18 5 18 Z"/><path d="M12 5 V19"/></svg>`,
+    layers: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${APP_ICON_INK}" stroke-width="2" stroke-linecap="round"><path d="M12 3 L21 8 L12 13 L3 8 Z"/><path d="M3 14 L12 19 L21 14"/><path d="M3 10 L12 15 L21 10"/></svg>`,
+    tree: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${APP_ICON_INK}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5 L7 13 M12 7.5 L17 13 M7 13 L5 18 M7 13 L9 18 M17 13 L15 18 M17 13 L19 18"/></svg>`,
+    code: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${APP_ICON_INK}" stroke-width="2" stroke-linecap="round"><path d="M8 6 L3 12 L8 18"/><path d="M16 6 L21 12 L16 18"/><path d="M14 4 L10 20"/></svg>`,
   }
   return icons[icon]
 }
@@ -138,8 +143,11 @@ function renderAppNode(
   h: number,
   active: boolean,
 ): string {
-  return `<div xmlns="http://www.w3.org/1999/xhtml" role="presentation" style="width:${w}px;height:${h}px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${active ? '#ffffff' : 'linear-gradient(180deg,#fafafa,#ffffff)'};border:1.5px solid ${active ? app.accent : '#e2e8f0'};border-top:2.5px solid ${app.accent};box-shadow:${active ? `0 4px 12px ${app.accent}35, 0 0 0 1.5px ${app.accent}25` : '0 2px 5px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9)'};pointer-events:none;transition:all 180ms ease">
-    <span style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:${app.accent}15">${appIconSvg(app.icon, app.accent, 16)}</span>
+  const border = active
+    ? `1.5px solid ${app.accent};border-top-width:2.5px`
+    : '1.5px solid #e2e8f0'
+  return `<div xmlns="http://www.w3.org/1999/xhtml" role="presentation" style="width:${w}px;height:${h}px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:${APP_PAD_Y}px ${APP_PAD_RIGHT}px ${APP_PAD_Y}px ${APP_PAD_LEFT}px;border-radius:10px;background:${active ? '#ffffff' : 'linear-gradient(180deg,#fafafa,#ffffff)'};border:${border};box-shadow:${active ? `0 4px 12px ${app.accent}35, 0 0 0 1.5px ${app.accent}25` : '0 2px 5px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9)'};pointer-events:none;transition:all 180ms ease">
+    <span style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:#f1f5f9">${appIconSvg(app.icon, 18)}</span>
     <span style="min-width:0;flex:1;font-family:var(--font-hand);font-size:${APP_LABEL_FONT_PX}px;font-weight:600;color:#1e293b;line-height:1.2;white-space:nowrap">${escapeHtml(app.label)}</span>
   </div>`
 }
@@ -204,6 +212,7 @@ export function D3ConceptGraph({
         .attr('width', '100%')
         .attr('height', '100%')
         .attr('viewBox', `0 0 ${width} ${height}`)
+        .style('background', 'transparent')
 
       const g = svg.append('g')
 
@@ -582,7 +591,7 @@ export function D3ConceptGraph({
 
         appG.selectAll('foreignObject').html(function (appData) {
           const app = appData as (typeof apps)[0]
-          return renderAppNode(app, app.w, app.h, selectedId === app.id || id === app.id)
+          return renderAppNode(app, app.w, app.h, selectedId === app.id)
         })
 
         g.select('.concept-title foreignObject').html(() =>
@@ -591,13 +600,13 @@ export function D3ConceptGraph({
 
         if (simulation) {
           g.select('.concept-simulation foreignObject').html(() =>
-            renderAppNode(simulation, simulation.w, simulation.h, simActive || id === simulation.id),
+            renderAppNode(simulation, simulation.w, simulation.h, simActive),
           )
         }
 
         if (examples) {
           g.select('.concept-examples foreignObject').html(() =>
-            renderAppNode(examples, examples.w, examples.h, exActive || id === examples.id),
+            renderAppNode(examples, examples.w, examples.h, exActive),
           )
         }
         if (desc.h > 0) {
@@ -672,7 +681,7 @@ export function D3ConceptGraph({
   return (
     <svg
       ref={svgRef}
-      className="block h-full w-full"
+      className="block h-full w-full bg-transparent"
       role="img"
       aria-label={`${data.title} definition concept graph`}
     />

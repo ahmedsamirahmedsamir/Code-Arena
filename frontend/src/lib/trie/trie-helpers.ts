@@ -8,6 +8,17 @@ export function trieFromWords(words: string[]) {
   return trie
 }
 
+/** Build a trie with per-word insertion counts (frequency illustration). */
+export function trieFromWordCounts(wordCounts: Record<string, number>) {
+  const trie = new Trie()
+  for (const [word, count] of Object.entries(wordCounts)) {
+    if (count > 0) {
+      trie.incrementWord(word.toLowerCase(), count)
+    }
+  }
+  return trie
+}
+
 export function wordsWithPrefix(words: string[], prefix: string): string[] {
   const p = prefix.toLowerCase()
   return words.filter((w) => w.toLowerCase().startsWith(p)).sort()

@@ -6,7 +6,7 @@ import {
   revealHighlightedPaths,
 } from '@/lib/d3-highlight-animation'
 import { bindZoomActions, fitGraphTransform, type D3ZoomActions } from '@/lib/d3-zoom-helpers'
-import { trieFromWords } from '@/lib/trie/trie-helpers'
+import { trieFromWordCounts, trieFromWords } from '@/lib/trie/trie-helpers'
 import type { D3HierarchyNode } from '@/lib/trie/TrieNode'
 
 export type PathStatus = 'full' | 'prefix' | 'missing'
@@ -17,6 +17,8 @@ type ApplicationTrieDiagramProps = {
   pathStatus: PathStatus
   /** Extra node ids to pulse (e.g. suggestion leaves) */
   highlightWordEnds?: boolean
+  /** Per-word insert counts — renders badges on terminal nodes */
+  wordCounts?: Record<string, number>
   onZoomActionsChange?: (actions: D3ZoomActions | null) => void
 }
 
@@ -25,14 +27,19 @@ export function ApplicationTrieDiagram({
   query,
   pathStatus,
   highlightWordEnds = false,
+  wordCounts,
   onZoomActionsChange,
 }: ApplicationTrieDiagramProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const zoomActionsRef = useRef<D3ZoomActions | null>(null)
 
-  const graphData = useMemo(() => trieFromWords(words).toD3Format(), [words])
-  const pathIds = useMemo(() => new Set(trieFromWords(words).pathIdsFor(query.toLowerCase())), [words, query])
+  const trie = useMemo(
+    () => (wordCounts ? trieFromWordCounts(wordCounts) : trieFromWords(words)),
+    [words, wordCounts],
+  )
+  const graphData = useMemo(() => trie.toD3Format(), [trie])
+  const pathIds = useMemo(() => new Set(trie.pathIdsFor(query.toLowerCase())), [trie, query])
 
   const pathStroke =
     pathStatus === 'full' ? '#059669' : pathStatus === 'prefix' ? '#d97706' : '#dc2626'
@@ -131,6 +138,33 @@ export function ApplicationTrieDiagram({
       .style('font-family', 'var(--font-mono)')
       .text((d) => (d.depth === 0 ? '◇' : d.data.name))
 
+    const countNodes = nodeG.filter(
+      (d) => d.depth > 0 && (d.data.terminalCount ?? 0) > 0,
+    )
+
+    countNodes
+      .append('circle')
+      .attr('class', 'count-badge')
+      .attr('cx', 13)
+      .attr('cy', 13)
+      .attr('r', 9)
+      .attr('fill', '#f59e0b')
+      .attr('stroke', '#b45309')
+      .attr('stroke-width', 1.5)
+
+    countNodes
+      .append('text')
+      .attr('class', 'count-label')
+      .attr('x', 13)
+      .attr('y', 13)
+      .attr('dy', '0.35em')
+      .attr('text-anchor', 'middle')
+      .attr('fill', '#fff')
+      .style('font-size', '9px')
+      .style('font-weight', '700')
+      .style('font-family', 'var(--font-mono)')
+      .text((d) => String(d.data.terminalCount))
+
     let stopPathAnim: () => void = () => undefined
     let stopNodeAnim: () => void = () => undefined
     let highlightTimer: ReturnType<typeof setTimeout> | undefined
@@ -160,7 +194,7 @@ export function ApplicationTrieDiagram({
       zoomActionsRef.current = null
       onZoomActionsChange?.(null)
     }
-  }, [graphData, pathIds, pathStatus, pathStroke, pathFill, highlightWordEnds, query, onZoomActionsChange])
+  }, [graphData, pathIds, pathStatus, pathStroke, pathFill, highlightWordEnds, query, wordCounts, onZoomActionsChange])
 
   return (
     <div ref={containerRef} className="h-full min-h-[280px] w-full rounded-lg border border-slate-200 bg-slate-50">
