@@ -37,9 +37,15 @@ function tabForApplication(id: TrieApplicationId): TrieCodeTabId {
 type TrieCodePanelProps = {
   searchMode?: SearchHighlight | null
   applicationId?: TrieApplicationId
+  /** When nested inside IllustrationCodeSplit — no outer card chrome */
+  embedded?: boolean
 }
 
-export function TrieCodePanel({ searchMode = null, applicationId }: TrieCodePanelProps) {
+export function TrieCodePanel({
+  searchMode = null,
+  applicationId,
+  embedded = false,
+}: TrieCodePanelProps) {
   const { codeTab: tab, setCodeTab: setTab } = useTrieSession()
 
   useEffect(() => {
@@ -53,8 +59,18 @@ export function TrieCodePanel({ searchMode = null, applicationId }: TrieCodePane
   const active = TRIE_CODE_TABS.find((t) => t.id === tab) ?? TRIE_CODE_TABS[0]
 
   return (
-    <div className="flex h-full max-h-full min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-      <div className="shrink-0 border-b border-slate-200 bg-slate-50/80 px-2 py-1">
+    <div
+      className={`flex h-full max-h-full min-h-0 flex-col overflow-hidden ${
+        embedded
+          ? 'rounded-none border-0 bg-transparent shadow-none'
+          : 'rounded-lg border border-slate-200 bg-white shadow-sm'
+      }`}
+    >
+      <div
+        className={`shrink-0 border-b px-2 py-1 ${
+          embedded ? 'border-slate-200/80 bg-white/90' : 'border-slate-200 bg-slate-50/80'
+        }`}
+      >
         <div
           role="tablist"
           aria-label="Trie implementation"

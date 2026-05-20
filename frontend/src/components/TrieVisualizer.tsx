@@ -158,31 +158,35 @@ export function TrieVisualizer({ mainView, onMainViewChange }: TrieVisualizerPro
           </div>
 
           <form onSubmit={handleInsert} className="mt-3 flex flex-col gap-2">
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => {
-                setInputValue(e.target.value)
-                if (e.target.value.trim()) setFocusWord(null)
-              }}
-              placeholder="Add or trace…"
-              className="w-full rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
-              autoComplete="off"
-              spellCheck={false}
-            />
-            <button
-              type="submit"
-              className="flex items-center justify-center gap-1 rounded-md bg-violet-600 py-2 text-xs font-medium text-white hover:bg-violet-500"
-            >
-              <Plus className="h-3.5 w-3.5" /> Insert
-            </button>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="flex gap-1.5">
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => {
+                  setInputValue(e.target.value)
+                  if (e.target.value.trim()) setFocusWord(null)
+                }}
+                placeholder="Add or trace…"
+                className="min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                autoComplete="off"
+                spellCheck={false}
+              />
               <button
                 type="button"
                 onClick={handleSearch}
-                className="flex items-center justify-center gap-1 rounded-md border border-slate-200 bg-white py-2 text-xs text-slate-700 hover:bg-slate-50"
+                aria-label="Search"
+                title="Search"
+                className="flex shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white px-2.5 py-2 text-slate-700 hover:bg-slate-50"
               >
-                <Search className="h-3.5 w-3.5" /> Search
+                <Search className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="submit"
+                className="flex items-center justify-center gap-1 rounded-md bg-violet-600 py-2 text-xs font-medium text-white hover:bg-violet-500"
+              >
+                <Plus className="h-3.5 w-3.5" /> Insert
               </button>
               <button
                 type="button"
