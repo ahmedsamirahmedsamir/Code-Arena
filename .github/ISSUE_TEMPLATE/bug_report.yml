@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a reproducible problem with a small example.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use [private reporting](https://github.com/ahmedsamirahmedsamir/Code-Arena/security/advisories/new) for security issues. Remove secrets, private URLs and personal data before posting."
+  - type: textarea
+    id: detail-1
+    attributes:
+      label: "Which problem, Go package or learning page are you using?"
+      description: "Problem name, minimal input, expected answer and whether you used Go or the web app."
+    validations:
+      required: true
+  - type: textarea
+    id: detail-2
+    attributes:
+      label: "Steps to reproduce"
+      description: "Include the version or commit and the shortest sequence someone else can follow."
+    validations:
+      required: true
+  - type: textarea
+    id: detail-3
+    attributes:
+      label: "Expected result"
+      description: "What should happen and why?"
+    validations:
+      required: true
+  - type: textarea
+    id: detail-4
+    attributes:
+      label: "Actual result"
+      description: "What happened instead? Include only sanitized output or screenshots."
+    validations:
+      required: true

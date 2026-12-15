@@ -1,4 +1,8 @@
+<img align="right" src=".github/icon.svg" width="84" height="84" alt="A branching trie between two code brackets">
+
 # Code Arena
+
+[Discussions](https://github.com/ahmedsamirahmedsamir/Code-Arena/discussions) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
 
 Interview prep studio — **hardest topics first**, with a React learning site and Go solutions in one repo.
 

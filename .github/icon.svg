@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">A branching trie between two code brackets</title>
+  <defs>
+    <linearGradient id="sky" x2=".74" y2="1">
+      <stop stop-color="#803551"/><stop offset="1" stop-color="#2a1333"/>
+    </linearGradient>
+    <linearGradient id="a" x1=".2" y1="0" x2=".65" y2="1">
+      <stop stop-color="#ffce90"/><stop offset="1" stop-color="#ff7058"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#sky)" stroke="#ffce90" stroke-width="2" stroke-opacity=".5"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 42V33Q13 13 34 13H55M73 115H94Q115 115 115 94V85" fill="none" stroke="#ffce90" stroke-width="2" opacity=".25"/>
+    <path d="M34 46L17 64L34 82M94 46L111 64L94 82" fill="none" stroke="#f7fcff" stroke-width="7"/><path d="M64 35V51L46 68V89M64 51L82 68V89M46 68H82" fill="none" stroke="#ffce90" stroke-width="4"/><circle cx="64" cy="33" r="11" fill="#77eae0"/><circle cx="46" cy="68" r="8" fill="url(#a)" stroke="#2a1333" stroke-width="3"/><circle cx="82" cy="68" r="8" fill="url(#a)" stroke="#2a1333" stroke-width="3"/><rect x="37" y="87" width="18" height="17" rx="5" fill="url(#a)"/><rect x="73" y="87" width="18" height="17" rx="5" fill="#77eae0"/><g transform="translate(90 27) scale(0.6)"><path d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z" fill="#f7fcff"/></g>
+  </g>
+</svg>
