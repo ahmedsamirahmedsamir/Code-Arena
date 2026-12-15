@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -16,19 +14,7 @@ import {
   saveTrieSession,
   type TrieSessionSnapshot,
 } from '@/lib/trie-session-storage'
-
-type TrieSessionContextValue = TrieSessionSnapshot & {
-  setWords: (words: string[] | ((prev: string[]) => string[])) => void
-  setFocusWord: (focusWord: string | null | ((prev: string | null) => string | null)) => void
-  setMainView: (view: GraphMainView) => void
-  setActiveAppId: (appId: string | null) => void
-  setActiveExampleId: (exampleId: TrieExampleId) => void
-  setCodeTab: (tab: TrieCodeTabId) => void
-  reset: () => void
-  resetNonce: number
-}
-
-const TrieSessionContext = createContext<TrieSessionContextValue | null>(null)
+import { TrieSessionContext } from './useTrieSession'
 
 export function TrieSessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<TrieSessionSnapshot>(() => loadTrieSession())
@@ -114,12 +100,4 @@ export function TrieSessionProvider({ children }: { children: ReactNode }) {
   )
 
   return <TrieSessionContext.Provider value={value}>{children}</TrieSessionContext.Provider>
-}
-
-export function useTrieSession(): TrieSessionContextValue {
-  const ctx = useContext(TrieSessionContext)
-  if (!ctx) {
-    throw new Error('useTrieSession must be used within TrieSessionProvider')
-  }
-  return ctx
 }

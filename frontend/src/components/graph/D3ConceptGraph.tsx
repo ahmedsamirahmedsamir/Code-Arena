@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import * as d3 from 'd3'
 import type {
   ConceptApplication,
@@ -174,13 +174,15 @@ export function D3ConceptGraph({
   const onSimulationSelectRef = useRef(onSimulationSelect)
   const onExamplesSelectRef = useRef(onExamplesSelect)
   const onAppLayoutRef = useRef(onAppLayout)
-  activeAppIdRef.current = activeAppId
-  simulationActiveRef.current = simulationActive
-  examplesActiveRef.current = examplesActive
-  onAppSelectRef.current = onAppSelect
-  onSimulationSelectRef.current = onSimulationSelect
-  onExamplesSelectRef.current = onExamplesSelect
-  onAppLayoutRef.current = onAppLayout
+  useLayoutEffect(() => {
+    activeAppIdRef.current = activeAppId
+    simulationActiveRef.current = simulationActive
+    examplesActiveRef.current = examplesActive
+    onAppSelectRef.current = onAppSelect
+    onSimulationSelectRef.current = onSimulationSelect
+    onExamplesSelectRef.current = onExamplesSelect
+    onAppLayoutRef.current = onAppLayout
+  })
 
   useEffect(() => {
     if (!svgRef.current || !containerRef.current) return

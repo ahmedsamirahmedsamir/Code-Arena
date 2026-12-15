@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Code2, GitBranch } from 'lucide-react'
 import { CodeBlock } from '@/components/CodeBlock'
 import { ExampleTrieIllustration } from '@/components/ExampleTrieIllustration'
@@ -12,7 +12,7 @@ import {
   getExampleFullCode,
   TRIE_FOUNDATION_TITLE,
 } from '@/content/data-structures/trie/example-solutions'
-import { useTrieSession } from '@/contexts/TrieSessionContext'
+import { useTrieSession } from '@/contexts/useTrieSession'
 
 type ExamplePanelTab = 'illustration' | 'code'
 
@@ -40,13 +40,13 @@ const PROBLEM_SET_ACCENT: Record<string, { border: string; text: string; dot: st
 }
 
 function groupExamplesBySet() {
-  const groups: { problemSet: string; examples: typeof TRIE_EXAMPLES }[] = []
-  for (const example of TRIE_EXAMPLES) {
+  const groups: { problemSet: string; offset: number; examples: typeof TRIE_EXAMPLES }[] = []
+  for (const [offset, example] of TRIE_EXAMPLES.entries()) {
     const last = groups[groups.length - 1]
     if (last?.problemSet === example.problemSet) {
       last.examples.push(example)
     } else {
-      groups.push({ problemSet: example.problemSet, examples: [example] })
+      groups.push({ problemSet: example.problemSet, offset, examples: [example] })
     }
   }
   return groups
@@ -65,11 +65,6 @@ export function TrieExamplesPanel() {
   const setAccent = PROBLEM_SET_ACCENT[active.problemSet] ?? PROBLEM_SET_ACCENT['Fundamental String Operations']
   const activeIndex = TRIE_EXAMPLES.findIndex((example) => example.id === active.id) + 1
   const groups = groupExamplesBySet()
-  let exampleIndex = 0
-
-  useEffect(() => {
-    setPanelTab('illustration')
-  }, [active.id])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-[linear-gradient(180deg,#fffef9_0%,#ffffff_38%,#f8fafc_100%)] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_8px_24px_rgba(15,23,42,0.06)]">
@@ -114,16 +109,18 @@ export function TrieExamplesPanel() {
                   {group.problemSet}
                 </p>
                 <div className="flex flex-row gap-1 lg:flex-col lg:gap-0 lg:px-1.5 lg:pb-2">
-                  {group.examples.map((example) => {
-                    exampleIndex += 1
-                    const index = exampleIndex
+                  {group.examples.map((example, position) => {
+                    const index = group.offset + position + 1
                     const selected = active.id === example.id
                     return (
                       <button
                         key={example.id}
                         type="button"
                         aria-current={selected ? 'true' : undefined}
-                        onClick={() => setActiveExampleId(example.id)}
+                        onClick={() => {
+                          if (!selected) setPanelTab('illustration')
+                          setActiveExampleId(example.id)
+                        }}
                         className={`group relative flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-left transition-all duration-200 lg:w-[calc(100%-12px)] lg:px-3 lg:py-2.5 ${
                           selected
                             ? `bg-white shadow-[0_2px_8px_rgba(15,23,42,0.08),inset_3px_0_0_currentColor] ${accent.text}`

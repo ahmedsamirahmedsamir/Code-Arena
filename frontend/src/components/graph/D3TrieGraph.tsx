@@ -304,7 +304,7 @@ export function D3TrieGraph({
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [containerRef])
 
   return (
     <svg ref={svgRef} className="relative z-[1] h-full w-full cursor-grab active:cursor-grabbing" />

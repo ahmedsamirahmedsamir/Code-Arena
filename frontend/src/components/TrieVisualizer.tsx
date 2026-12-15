@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Plus, RotateCcw, Search, Sparkles, Trash2, X, ZoomIn } from 'lucide-react'
 import { ApplicationSidebar } from '@/components/applications/ApplicationSidebar'
 import { TRIE_APPLICATIONS } from '@/content/data-structures'
 import type { GraphMainView } from '@/types/trie'
-import { useTrieSession } from '@/contexts/TrieSessionContext'
+import { useTrieSession } from '@/contexts/useTrieSession'
 import { DEFAULT_TRIE_WORDS } from '@/lib/trie-session-storage'
 import { type SearchHighlight } from '@/components/graph/D3TrieGraph'
 import { TrieVisualizerPanel } from '@/components/TrieVisualizerPanel'
@@ -19,17 +19,10 @@ type TrieVisualizerProps = {
 }
 
 export function TrieVisualizer({ mainView, onMainViewChange }: TrieVisualizerProps) {
-  const { words, setWords, focusWord, setFocusWord, resetNonce } = useTrieSession()
+  const { words, setWords, focusWord, setFocusWord } = useTrieSession()
   const [inputValue, setInputValue] = useState('')
   const [flash, setFlash] = useState<Flash | null>(null)
   const [viewResetKey, setViewResetKey] = useState(0)
-
-  useEffect(() => {
-    if (resetNonce === 0) return
-    setInputValue('')
-    setFlash(null)
-    setViewResetKey((k) => k + 1)
-  }, [resetNonce])
 
   const activeApp =
     mainView !== 'trie' ? TRIE_APPLICATIONS.find((a) => a.id === mainView) : undefined
