@@ -5,11 +5,11 @@ import { DefinitionGraph } from '@/components/DefinitionGraph'
 import { TrieExamplesPanel } from '@/components/TrieExamplesPanel'
 import { TrieVisualizer } from '@/components/TrieVisualizer'
 import { TRIE_CONCEPT } from '@/content/data-structures'
-import { useTrieSession } from '@/contexts/TrieSessionContext'
+import { useTrieSession } from '@/contexts/useTrieSession'
 import type { ConceptAppAnchor, ConceptApplication } from '@/types/concept-graph'
 
 export function TrieLandingSection() {
-  const { activeAppId, mainView, setActiveAppId, setMainView, reset } = useTrieSession()
+  const { activeAppId, mainView, setActiveAppId, setMainView, reset, resetNonce } = useTrieSession()
   const [appAnchors, setAppAnchors] = useState<ConceptAppAnchor[]>([])
 
   const activeConceptApp = TRIE_CONCEPT.applications.find((a) => a.id === activeAppId)
@@ -79,9 +79,9 @@ export function TrieLandingSection() {
 
         <div className="flex min-h-0 flex-1 flex-col px-3 pb-2 pt-4 sm:px-4 sm:pt-5">
           {examplesActive ? (
-            <TrieExamplesPanel />
+            <TrieExamplesPanel key={resetNonce} />
           ) : (
-            <TrieVisualizer mainView={mainView} onMainViewChange={handleMainViewChange} />
+            <TrieVisualizer key={resetNonce} mainView={mainView} onMainViewChange={handleMainViewChange} />
           )}
         </div>
       </div>

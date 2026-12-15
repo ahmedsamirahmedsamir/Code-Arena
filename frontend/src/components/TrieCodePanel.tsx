@@ -5,7 +5,7 @@ import { CodeBlock } from '@/components/CodeBlock'
 import type { SearchHighlight } from '@/components/graph/D3TrieGraph'
 import { TRIE_CODE_TABS, type TrieCodeTabId } from '@/content/data-structures'
 import type { TrieApplicationId } from '@/types/trie'
-import { useTrieSession } from '@/contexts/TrieSessionContext'
+import { useTrieSession } from '@/contexts/useTrieSession'
 
 const TAB_ICONS: Record<TrieCodeTabId, LucideIcon> = {
   definition: Braces,

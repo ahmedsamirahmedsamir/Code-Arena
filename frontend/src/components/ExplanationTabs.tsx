@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { BookOpen, Briefcase, Lightbulb, Users } from 'lucide-react'
 import type { Explanations, ExplanationKind } from '@/types/curriculum'
 import { ContentGraphView } from '@/components/ContentGraphView'
@@ -15,14 +15,7 @@ const tabs: { id: ExplanationKind; label: string; icon: typeof Lightbulb }[] = [
 
 export function ExplanationTabs({ explanations }: { explanations: Explanations }) {
   const available = tabs.filter((t) => graphHasContent(explanations[t.id]))
-  const [active, setActive] = useState<ExplanationKind>(available[0]?.id ?? 'concept')
-
-  useEffect(() => {
-    const first = available[0]?.id
-    if (first && !graphHasContent(explanations[active])) {
-      setActive(first)
-    }
-  }, [explanations, active, available])
+  const [selected, setActive] = useState<ExplanationKind>(available[0]?.id ?? 'concept')
 
   if (available.length === 0) {
     return (
@@ -35,7 +28,8 @@ export function ExplanationTabs({ explanations }: { explanations: Explanations }
     )
   }
 
-  const activeTab = available.find((t) => t.id === active) ?? available[0]
+  const activeTab = available.find((t) => t.id === selected) ?? available[0]
+  const active = activeTab.id
   const ActiveIcon = activeTab.icon
   const graph = explanations[active]!
 
